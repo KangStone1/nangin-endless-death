@@ -14,6 +14,9 @@
 - `kit/` 모습과 동작(「낭인: 방랑하는 검귀」에서 가져옴), `foes/` 구워 둔 적과 마을 그림
 - `npm install && npm run build` → `nangin.js`, `npm run one` → 모두 든 html 하나(`out/nangin.html`), `npm run bake` → `foes/`, `node tools/icon.mjs` → 아이콘, `npm test` → 동작 점검과 화면 찍기(Playwright 필요)
 
+## 인물
+나설 수 있는 사람은 `src/who.js` 에 있다. 몸은 `Hero.body(n)` 이 바꾸고, 마을에 서 있는 그림은 `node tools/bake.mjs ronin,brute` 로 굽는다.
+
 ## 저작권
 © 2027 KangStone1. All rights reserved. [LICENSE](LICENSE)
 
