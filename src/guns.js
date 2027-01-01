@@ -33,10 +33,10 @@ export function step(dt) { const extra = K.sp('shot'), long = 1 + .15 * K.sp('du
     // 먹구름: 적 위로 떠 가서 벼락을 떨군다
     const m = lv('cloud') ? lv('cloud') + extra : 0; for (const p of pets('cloud', m, i => ({ x: h.x + rnd(-1, 1), z: h.z - .5, rest: 1 + i * .25 }))) { p.t += dt; if (!p.f || p.f.dead || Math.hypot(p.f.x - h.x, p.f.z - h.z) > 7) p.f = any(6); const g = p.f || { x: h.x + Math.sin(p.i * 2) * 1.5, z: h.z - 1 }, d = Math.hypot(g.x - p.x, g.z - p.z); if (d > .1) { const q = Math.min(d, 2.6 * dt); p.x += (g.x - p.x) / d * q; p.z += (g.z - p.z) / d * q; } if ((p.rest -= dt) < 0) { if (p.f && d < .8) { p.rest = 1.4; p.zap = .16; K.fx({ k: 'bolt', x: p.x, z: p.z, seed: Math.random() * 99, life: .3 }); hit(p.x, p.z, 1, 52); p.f = null; } } p.zap = (p.zap || 0) - dt; } }
   for (const s of G.sets) { s.t += dt / (s.k === 'fire' || s.k === 'totem' ? long : 1); if (s.k === 'jar' && s.t >= s.life) { set({ k: 'fire', x: s.x, z: s.z, life: 2.6, next: 0, seed: rnd(0, 9) }); K.fx({ k: 'boom', x: s.x, z: s.z, r: .9, life: .22 }); K.play('crush'); }
-    if (s.k === 'fire' && (s.next -= dt) < 0) { s.next = .4; hit(s.x, s.z, 1.15, 15, 0); }
+    if (s.k === 'fire' && (s.next -= dt) < 0) { s.next = .4; const w = K.boost(s.b || 0); hit(s.x, s.z, 1.15, s.p || 15, 0); K.boost(w); }
     if (s.k === 'rain' && !s.did && s.t > .22) { s.did = 1; hit(s.x, s.z, .6, 32, .4); }
     if (s.k === 'totem' && s.t > .35 && (s.next = (s.next ?? .1) - dt) < 0) { s.next = 1.25 - .17 * s.l; const f = near(7, s); if (f) for (let i = 0; i <= extra; i++) K.spirit(s.x, s.z + .05, 62, to(s, f) + i * .5); } }
-  if (G.sets.length) G.sets = G.sets.filter(s => s.t < s.life && !(s.k === 'ice' && s.f.dead)); }
+  K.more(dt); if (G.sets.length) G.sets = G.sets.filter(s => s.t < s.life && !(s.k === 'ice' && s.f.dead)); }
 /* ── 그리기 ── 그림은 foes/shots.png 에 3D 로 구워 두었다. n 은 열여섯 방향 */
 const turn = a => ((Math.round(a / TAU * 16) % 16) + 16) % 16, head = a => turn(Math.atan2(Math.cos(a) * .75, Math.sin(a)) + Math.PI / 2), pic = (g, k, n, x, y) => A.IMG.shots && A.body(g, 'shots', k, n, 0, x, y);
 const FLAME = ['#ffe08a', '#ffab7a', '#ff4a36', '#9a2a24'];

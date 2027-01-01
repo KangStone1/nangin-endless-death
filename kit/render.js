@@ -214,7 +214,20 @@ void main(){
       else { tone=back?(main<1.?127.:main):body; if(vUv.y>.9) tone=trim; if(uBig>6.5&&vUv.y>.74+.3*ns(vec2(vUv.x*17.,3.))) discard; }
       if(k<.1&&!back) tone=tone>138.5?max(main,tone-1.):max(0.,tone-1.); } }
   // 무희: 여민 저고리, 긴 치마, 넓은 소매. C 는 저고리·겉치마·속치마, T 는 깃과 테두리. 163 분홍 166 보라
-  if(uBig>10.5&&(id==3||id==6||id==10||id==16||id==17)){ float ax=abs(vR.x), sh=s1+s2, w=uBig-11.; bool fr=vR.z>-.02;
+  if(uBig>15.5&&(id==3||id==6||id==10||id==17)){ float ax=abs(vR.x), sh=s1+s2, ink=min(2.,sh*.9); bool fr=vR.z>-.02;
+    if(id==3){ tone=sh>.5?152.:151.;
+      // 몸통: 어깨와 배가 드러나는 짧은 웃옷. 목에 거는 끈 하나
+      if(vR.y>1.02&&(ax<.24||vR.y>1.2&&ax<.2)){ float lo=1.235-.02*smoothstep(0.,.1,ax), hi=1.415+.03*smoothstep(.02,.1,ax)-.05*smoothstep(.12,.2,ax); if(vR.y>lo&&vR.y<hi&&ax<.235){ tone=s2>.4?9.:11.; if(vR.y<lo+.018) tone=ink; else if(vR.y>hi-.012) tone=75.+s1; } else if(vR.y>=hi&&vR.y<1.52&&abs(ax-.085+(vR.y-1.42)*.3)<.013) tone=ink; else if(fr&&vR.y<lo){ if(length(vec2(vR.x,(vR.y-1.11)*.6))<.0065) tone=153.; else if(ax<.004&&vR.y>1.13) tone=sh>.5?161.:151.; } if(vR.y<1.05) tone=142.+min(1.,sh); }
+      // 팔: 맨어깨, 팔꿈치 위까지 오는 장갑
+      else if(ax>=.2&&vR.y>1.2){ if(ax>.5){ tone=ax>.8?(sh>.5?152.:151.):ink; } }
+      // 다리: 짧은 바지, 맨허벅지, 무릎 위까지 오는 장화
+      else if(vR.y<=1.02){ if(vR.y>.79-.03*ax*5.) { tone=142.+sh; if(vR.y<.815-.03*ax*5.) tone=min(tone,142.); } else if(vR.y<.5){ tone=vR.y<.035?0.:ink; if(vR.y>.472) tone=s1>.5?9.:11.; else if(vR.y<.44&&vR.y>.1&&fr&&abs(ax-.1)<.012) tone=fract(vR.y*17.)<.45?4.:0.; if(abs(vR.y-.13)<.012) tone=142.+s1; } else if(vR.x>0.&&abs(vR.y-.66)<.016) tone=142.; } }
+    else if(id==17){ tone=fract(vUv.y*3.)<.3?142.:142.+s1; if(abs(fract(vUv.x+.5)-.5)<.05) tone=76.; }
+    else if(id==10){ float k=vR.x; tone=k<.5?2.+s2+s1:k<1.5?4.+s1:k<2.5?142.+sh:k<3.5?75.+sh*.8:k<4.5?sh:k<5.5?142.+s1:(s1>.5?9.:11.); }
+    // 허리 뒤로 늘어진 붉은 자락. 앞은 트여 있다
+    else if(vR.x<.5){ float q=min(vUv.x,1.-vUv.x); if(q<.2+.05*vUv.y) discard; tone=back?11.:(s1>.5?9.:11.); if(vUv.y>.9||q<.235+.05*vUv.y) tone=back?74.:75.+s1; else if(fract(vUv.x*11.)<.12&&!back) tone=11.; }
+    else tone=157.+(vUv.y>.9?0.:s1>.5?0.:s2>.5?1.:2.); }
+  if(uBig>10.5&&uBig<15.5&&(id==3||id==6||id==10||id==16||id==17)){ float ax=abs(vR.x), sh=s1+s2, w=uBig-11.; bool fr=vR.z>-.02;
     float R=uRank; bool w1=w>.5&&w<1.5, w2=w>1.5&&w<2.5, w3=w>2.5;
     // 겉, 겉치마, 속치마 / 테두리. 갈래와 차수마다 다르다
     vec3 C=w<.5?vec3(3.,163.,3.):w1?(R<1.5?vec3(9.,0.,9.):R<2.5?vec3(9.,3.,9.):vec3(0.,9.,0.)):w2?(R<1.5?vec3(3.,148.,3.):R<2.5?vec3(121.,3.,121.):vec3(3.,121.,3.)):(R<1.5?vec3(163.,166.,163.):R<2.5?vec3(166.,163.,166.):vec3(163.,3.,163.)); float T=w<.5?9.:w1?75.:w2?(R<1.5?148.:75.):R<2.5?3.:75.;
