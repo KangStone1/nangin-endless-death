@@ -1,12 +1,19 @@
 # 낭인: 끝없는 죽음
 
-휴대폰 브라우저 게임. 지금은 낭인 하나가 서고, 달리고, 베고, 구르는 화면까지만 있고 게임 규칙은 아직 없습니다.
+휴대폰 세로 화면으로 하는 뱀서류 게임. 마을에서 준비하고, 북쪽 문을 나서면 적이 몰려온다.
 
-- `index.html`을 열면 바로 움직일 수 있습니다. 화면을 끌면 이동, 단추로 베기와 구르기. 키보드는 WASD, J, 스페이스.
-- `src/main.js` 화면과 조작 / `kit/` 낭인의 모습과 동작(「낭인: 방랑하는 검귀」에서 그대로 가져옴) / `foes/` 구워 둔 적과 보스 그림(아직 쓰지 않음)
-- `npm install && npm run build` → `nangin.js` 다시 만들기, `npm test` → 동작 점검과 화면 찍기
+- **싸움** 화면을 끌면 이동, A와 B로 벤다. 누르는 차례에 따라 커맨드가 나가고(처음부터 모두 쓸 수 있다), 스킬은 세 개까지 단추에 넣는다. 혼을 모아 레벨이 오르면 유물을 고른다.
+- **무기** 25종. 쓰러진 적이 가끔 떨어뜨리고, 주우면 바로 그 무기로 싸운다. 아주 드물게 요도 여덟 자루 가운데 하나가 나온다.
+- **마을** 대장장이에게 말을 걸어 무기를, 점술사에게 말을 걸어 스킬을 배우고 강화한다.
+- 키보드: WASD 이동, J A, K B, 스페이스 구르기, 마을에서는 J로 말 걸기.
+
+## 파일
+- `index.html` 화면 틀, `src/` 게임: `data.js` 모든 숫자, `game.js` 싸움, `town.js` 마을, `arms.js` 무기, `hero.js` 낭인, `main.js` 화면과 조작
+- `kit/` 모습과 동작(「낭인: 방랑하는 검귀」에서 가져옴), `foes/` 구워 둔 적과 마을 그림
+- `npm install && npm run build` → `nangin.js`, `npm run bake` → `foes/`, `npm test` → 동작 점검과 화면 찍기(Playwright 필요)
 
 ## 사용한 자료
 - 동작과 기본 몸: Quaternius, Universal Animation Library 1·2 (CC0)
+- 소리와 음악: [audio/CREDITS.md](audio/CREDITS.md)
 - 글꼴: [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1)
 - [three.js](https://threejs.org) (MIT)

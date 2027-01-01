@@ -24,3 +24,5 @@ const pool = {}; window.boss = (who, atks, px, cell) => { R.world(0); R.theme('s
   const A = (s, t0, t1, n, w) => ({ n, cell: cell + (s === 'die' ? 24 : 0), lift: 1.05, flush: () => { b.op.value = 1; b.flush(); b.trailM.visible = false; }, grab: i => { if (!i) { b.set(s); b.prev = null; b.dead = s === 'die'; b.pos.set(0, 0, 0); b.h = 0; b.whirl = 0; if (!w) { b.t = t0; } for (let j = 0; j < (w ? 120 : 40); j++) { const t = b.t; tick(1 / 90, w ? -.7 : 0); if (!w) b.t = t; } T0 = 0; b.last = null; b.prev = null; } const to = (t1 - t0) * i / (w ? n : n - 1); while (T0 < to - 1e-6) { T0 += 1 / 90; tick(1 / 90, w ? -.7 : 0); } b.pos.y = 0; return { x: b.pos.x, z: b.pos.z }; } }); let T0 = 0;
   const an = { walk: A('walk', 0, L, 8, 1) }; atks.forEach(([s, a, z, n], i) => an['a' + i] = A(s, a, z, n)); an.die = A('die', .6, 3, 7); const r = sheet(an, 5, px); b.on = false; b.show(false); return r; };
 window.ready = 1;
+// 마을은 town-page.js 에. 같은 화면과 시트를 쓴다
+import './town-page.js'; window.bakeTown = () => window.town(sheet, R, line, .04); window.bakeFolk = who => window.folk(who, sheet, R, line, .04);

@@ -1,0 +1,56 @@
+// 수치를 모은 곳. 세기나 값을 바꾸려면 이 파일만 고치면 된다
+import { ARMS } from './arms.js';
+export const START = 'hwando', HP = 100, MOVE = 3.9, SWING = 1.5;
+// 무기 등급. 마지막 요도는 아래 DEMON 에 적힌 것만 나온다. glow 는 칼자국 색
+export const GRADE = [{ ko: '일반', col: '#c5c8cc', k: 1, opt: 0, glow: 0 }, { ko: '고급', col: '#46c05a', k: 1.3, opt: 1, glow: 11 }, { ko: '희귀', col: '#3f8cff', k: 1.7, opt: 1, glow: 22 }, { ko: '영웅', col: '#a864ff', k: 2.3, opt: 2, glow: 33 }, { ko: '요도', col: '#ff4a36', k: 3.6, opt: 2, glow: 36 }];
+// 떨어질 확률: 적 하나마다, 그리고 떨어졌을 때의 등급 무게
+export const DROP = { foe: .014, big: .09, odds: [56, 29, 11, 3, 1], boss: [0, 0, 62, 30, 8] };
+// 말도 안 되게 좋은 무기. 규칙을 하나씩 깬다
+export const DEMON = [
+  { id: 'wolgwang', ko: '월광', arm: 'tachi', say: '휘두를 때마다 초승달이 날아간다' },
+  { id: 'noemyeong', ko: '뇌명', arm: 'katana', say: '벨 때마다 번개가 다섯에게 옮겨붙는다' },
+  { id: 'cheongeom', ko: '천검', arm: 'twin', say: '칼 여덟 자루가 둘레를 돌며 벤다' },
+  { id: 'eophwa', ko: '업화', arm: 'longflail', say: '쓰러진 적이 터져 둘레를 태운다' },
+  { id: 'baekgwi', ko: '백귀', arm: 'blood', say: '쓰러진 적이 원혼이 되어 다른 적을 문다' },
+  { id: 'chalna', ko: '찰나', arm: 'hwando', say: '세 번째 베기마다 시간이 2초 멈춘다' },
+  { id: 'gwancheon', ko: '관천', arm: 'pike', say: '찌르기가 화면 끝까지 꿰뚫는다' },
+  { id: 'hwangcheon', ko: '황천', arm: 'scythe', say: '적을 끌어모으고, 벨 때마다 체력이 찬다' }];
+// 무기에 붙는 능력치: 이름과 [최소, 최대]. 등급이 오를수록 커진다
+export const OPT = { atk: ['공격력', 2, 4], as: ['공격 속도', 10, 20], far: ['공격 거리', 2, 4], mv: ['이동 속도', 6, 12], art: ['기술 피해', 6, 12], kill: ['처치 10번마다 체력', 1, 3], def: ['방어력', 1, 2] };
+const PRE = ['낡은', '벼린', '푸른 서리', '밤울음'];
+const r = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.random() * L.length | 0];
+// 무기 하나를 만든다. up 은 대장간 단계, min 은 지난 분
+export function make(g, up, min = 0, arm, demon) { const D = g === 4 ? demon || pick(DEMON) : null, id = D ? D.arm : arm || pick(Object.keys(ARMS)), G = GRADE[g], A = ARMS[id], w = { id, g, demon: D?.id, ko: D ? D.ko : `${PRE[g]} ${A.ko}`, say: D?.say, atk: Math.max(1, Math.round((10 * G.k * (1 + .07 * min) * (arm ? 1 : r(.92, 1.1)) + 2 * up.atk) * A.k)), as: A.as + 5 * up.as, far: up.far, opt: {} }; const keys = Object.keys(OPT); while (Object.keys(w.opt).length < G.opt) { const k = pick(keys), [, a, b] = OPT[k]; w.opt[k] ??= Math.round(r(a, b) * (1 + .5 * g)); } return w; }
+export function draw(odds, up) { let x = Math.random() * odds.reduce((a, b) => a + b, 0), g = odds.findIndex(v => (x -= v) < 0); if (g < 0) g = 0; up.n = (up.n || 0) + 1; if (up.luck && up.n % LUCK[up.luck] === 0 && g < 3) g++; return g; }
+const LUCK = [0, 10, 8, 6, 5, 4, 3];
+// 대장간: 떨어지는 무기와 처음 드는 무기에 모두 붙는다
+export const FORGE = [
+  { id: 'atk', ko: '날 세우기', max: 20, cost: l => 30 + 25 * l, say: l => `공격력 +${2 * l}` },
+  { id: 'as', ko: '무게 덜기', max: 10, cost: l => 50 + 45 * l, say: l => `공격 속도 +${5 * l}` },
+  { id: 'far', ko: '날 늘이기', max: 8, cost: l => 60 + 60 * l, say: l => `공격 거리 +${l}` },
+  { id: 'luck', ko: '좋은 쇠', max: 6, cost: l => 120 + 140 * l, say: l => l ? `무기 ${LUCK[l]}개마다 하나는 한 등급 높게` : '무기가 한 등급 높게 나온다' }];
+// 해금하는 스킬. cd 는 다시 쓰기까지(초)
+export const SKILL = [
+  { id: 'iai', ko: '발도일섬', cost: 0, cd: 6, say: '칼을 거두었다가 앞을 크게 벤다' }, { id: 'flash', ko: '섬광', cost: 120, cd: 5, say: '빛처럼 꿰뚫고 지나간다' }, { id: 'gale', ko: '혈풍', cost: 200, cd: 8, say: '둘레의 적을 빨아들이며 벤다' },
+  { id: 'sever', ko: '일도양단', cost: 300, cd: 8, say: '앞으로 길게 갈라 버린다' }, { id: 'wraith', ko: '원혼', cost: 420, cd: 10, say: '원혼 열둘이 적을 쫓아가 문다' }, { id: 'petal', ko: '낙화', cost: 560, cd: 9, say: '여섯 번 흩날리듯 벤다' },
+  { id: 'cage', ko: '검의 감옥', cost: 720, cd: 11, say: '가까운 무리를 가두고 꿰뚫는다' }, { id: 'rain', ko: '만검', cost: 950, cd: 14, say: '하늘에서 칼 서른 자루가 쏟아진다' }, { id: 'moon', ko: '피의 달', cost: 1300, cd: 18, say: '붉은 달이 떨어진다' }, { id: 'rift', ko: '천하일섬', cost: 1800, cd: 22, say: '세상이 한 줄로 갈라진다' }];
+// 스킬 강화: 한 단계마다 그 스킬을 쓸 때의 공격력이 오르고, 5와 10단계에서 1초 빨리 돌아온다
+export const ART = { max: 10, atk: l => 3 * l, cd: (s, l) => s.cd - (l >= 5) - (l >= 10), cost: (s, l) => 40 + Math.round(s.cost / 100) * 10 + 35 * l };
+// 커맨드는 처음부터 모두 나간다
+export const COMMAND = [['A B', '회오리 베기'], ['A A B', '잔영참'], ['A A A B', '귀검난무'], ['B A', '제비 베기'], ['B B', '초승달'], ['이동 + B', '돌진 베기'], ['구르기 A', '구름 베기'], ['구르기 B', '낙월']];
+// 유물. icon 은 img/relics.png 의 칸
+export const RELIC = [
+  { id: 'atk', icon: 0, ko: '귀신 잡는 칼', max: 8, say: '공격력 +3' }, { id: 'as', icon: 10, ko: '바람 부채', max: 6, say: '공격 속도 +16' }, { id: 'far', icon: 8, ko: '긴 손', max: 5, say: '공격 거리 +2' }, { id: 'mv', icon: 11, ko: '마른 짚신', max: 5, say: '이동 속도 +12' },
+  { id: 'hp', icon: 14, ko: '백골 염주', max: 6, say: '최대 체력 +25' }, { id: 'def', icon: 12, ko: '누더기 도포', max: 5, say: '방어력 +2' }, { id: 'heal', icon: 13, ko: '약초', max: 5, say: '5초마다 체력 +2' }, { id: 'pull', icon: 15, ko: '매의 눈', max: 4, say: '더 멀리서 혼을 줍는다' },
+  { id: 'cd', icon: 9, ko: '그늘 삿갓', max: 4, say: '스킬이 1초 빨리 돌아온다' }, { id: 'orbit', icon: 2, ko: '떠도는 단검', max: 5, say: '둘레를 도는 단검 +1' }, { id: 'fire', icon: 4, ko: '여우불', max: 5, say: '3초마다 적을 쫓는 불 +1' }, { id: 'moon', icon: 1, ko: '달 조각', max: 4, say: 'A 세 번마다 초승달이 날아간다' },
+  { id: 'bolt', icon: 6, ko: '벼락 부적', max: 5, say: '커맨드와 스킬을 쓰면 벼락 +2' }, { id: 'blast', icon: 5, ko: '핏덩이', max: 4, say: '열 번째로 쓰러진 적마다 터진다' }, { id: 'hook', icon: 7, ko: '사슬 갈고리', max: 4, say: '구르며 지나간 적을 벤다' }, { id: 'echo', icon: 3, ko: '쌍둥이 칼', max: 4, say: 'B가 한 번 더 벤다' }];
+export const needXp = lv => Math.round(6 + lv * 4 + lv * lv * .55);
+// 적. from 나오기 시작하는 때(초), reach 닿는 거리, xp 혼, r 몸집
+export const FOE = {
+  mangja: { from: 0, hp: 14, v: 1.5, dmg: 7, reach: .95, xp: 1, r: .36, w: 10 }, runner: { from: 30, hp: 10, v: 2.7, dmg: 6, reach: .9, xp: 1, r: .34, w: 6 }, spear: { from: 75, hp: 22, v: 1.7, dmg: 10, reach: 1.5, xp: 2, r: .36, w: 5 }, fox: { from: 130, hp: 20, v: 3, dmg: 9, reach: 1, xp: 2, r: .34, w: 5 },
+  straw: { from: 170, hp: 110, v: 1.25, dmg: 18, reach: 1.5, xp: 8, r: .6, w: 1.2, big: 1 }, water: { from: 210, hp: 32, v: 1.9, dmg: 11, reach: 1, xp: 2, r: .36, w: 6 }, bone: { from: 280, hp: 42, v: 2, dmg: 13, reach: 1.1, xp: 3, r: .36, w: 6 }, fire: { from: 340, hp: 36, v: 2.6, dmg: 14, reach: 1, xp: 3, r: .36, w: 5 },
+  ogre: { from: 400, hp: 200, v: 1.5, dmg: 26, reach: 1.7, xp: 14, r: .65, w: 1.4, big: 1 }, tengu: { from: 450, hp: 48, v: 3, dmg: 15, reach: 1.1, xp: 4, r: .36, w: 5 }, frost: { from: 520, hp: 66, v: 2.1, dmg: 17, reach: 1.1, xp: 4, r: .36, w: 6 }, reaper: { from: 600, hp: 80, v: 2.5, dmg: 20, reach: 1.4, xp: 5, r: .36, w: 6 } };
+export const BOSS = [{ id: 'iron', ko: '무쇠 장수', hp: 900, v: 2, dmg: 20 }, { id: 'tiger', ko: '산군', hp: 1700, v: 2.9, dmg: 24 }, { id: 'raksha', ko: '나찰', hp: 2900, v: 2.5, dmg: 28 }, { id: 'yama', ko: '염라', hp: 4600, v: 2.2, dmg: 34 }];
+export const BOSS_EVERY = 150;
+// 시간이 지날수록 적이 질겨지고 아파진다
+export const tough = t => 1 + t / 60 * .2 + (t / 60) ** 2 * .035, hurtful = t => 1 + t / 60 * .07, crowd = t => Math.min(150, 14 + t / 60 * 15);
