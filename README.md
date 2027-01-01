@@ -14,8 +14,7 @@
 - `kit/` 모습과 동작(「낭인: 방랑하는 검귀」에서 가져옴), `foes/` 구워 둔 적과 마을 그림
 - `npm install && npm run build` → `nangin.js`, `npm run one` → 모두 든 html 하나(`out/nangin.html`), `npm run bake` → `foes/`, `node tools/icon.mjs` → 아이콘, `npm test` → 동작 점검과 화면 찍기(Playwright 필요)
 
-## 사용한 자료
-- 동작과 기본 몸: Quaternius, Universal Animation Library 1·2 (CC0)
-- 소리와 음악: [audio/CREDITS.md](audio/CREDITS.md)
-- 글꼴: [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1)
-- [three.js](https://threejs.org) (MIT)
+## 저작권
+© 2027 KangStone1. All rights reserved. [LICENSE](LICENSE)
+
+다른 사람이 만든 글꼴, 소리, 동작, 라이브러리의 출처와 라이선스는 [CREDITS.md](CREDITS.md).
