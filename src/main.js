@@ -22,7 +22,7 @@ const ic = (k, i) => `<i class="ic ${k}" style="background-position:${-48 * i}px
 { const e = document.createElement('i'), i = new Image(); e.className = 'ic r'; document.body.append(e); i.src = getComputedStyle(e).backgroundImage.replace(/^url\(["']?|["']?\)$/g, ''); e.remove(); icons(i); } LD.load();
 /* 화면 */
 const show = id => { for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; };
-const hands = () => { const t = mode === 'town'; $('#hud').classList.toggle('town', t); $('#a').textContent = t ? V.T.near?.id === 'post' ? '열기' : '말 걸기' : 'A'; $('#a').hidden = t && !V.T.near; };
+const hands = () => { const t = mode === 'town'; $('#hud').classList.toggle('town', t); const post = V.T.near?.id === 'post'; $('#a').innerHTML = t ? `<i class="${post ? 'env' : ''}"></i>${post ? '열기' : '말 걸기'}` : 'A'; $('#a').hidden = t && !V.T.near; };
 function home(x, z) { mode = 'town'; G.on = false; paused = false; $('#hud').hidden = false; show(''); card(null); bossBar(null); $('#gold').textContent = save.coin; $('#best').textContent = save.best ? `최고 ${clock(save.best)}` : ''; field(); N.equip(D.START, 0); V.enter(x, z); inp.x = inp.z = 0; hands(); $('#title').hidden = true; if (net.user && !net.synced) match().catch(() => {}); S.music('home'); }
 // 첫 화면: 마을을 뒤에 두고 시작과 로그인
 function title() { home(); mode = 'title'; $('#hud').hidden = true; $('#title').hidden = false; TI.enter(); face(); if (net.user) wait(match()).catch(() => {}); }

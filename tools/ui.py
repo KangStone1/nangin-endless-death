@@ -110,3 +110,19 @@ bar('bar', G1, G2)
 i, d = new(20, 20)  # 레벨 염주알
 d.ellipse((0, 0, 19, 19), K); d.ellipse((1, 1, 18, 18), G1); d.arc((1, 1, 18, 18), 150, 300, G3); d.ellipse((3, 3, 16, 16), K); d.ellipse((4, 4, 15, 15), h('15303a')); save(i, 'bead')
 i, d = new(10, 10); d.ellipse((1, 1, 8, 8), G2); d.point((3, 3), G3); save(ol(i), 'stud')
+# 마을에서 말을 걸거나 여는 단추: 검은 옻칠 현판에 금테, 양 끝에 마름모 장식
+def sign(n, fill, top, rim, hi):
+    w, hh = 32, 26; i, d = new(w, hh); C = lambda c: h(c)
+    d.rectangle((2, 0, w - 3, hh - 1), K); d.rectangle((0, 3, w - 1, hh - 4), K); d.rectangle((1, 1, w - 2, hh - 2), K)
+    for x, y in ((0, 0), (w - 1, 0), (0, hh - 1), (w - 1, hh - 1)): d.point((x, y), (0, 0, 0, 0))
+    d.rectangle((3, 1, w - 4, hh - 2), C(rim)); d.rectangle((1, 4, w - 2, hh - 5), C(rim)); d.rectangle((2, 2, w - 3, hh - 3), C(rim)); d.line((3, 1, w - 4, 1), C(hi)); d.line((1, 4, 1, hh - 9), C(hi))
+    d.rectangle((3, 3, w - 4, hh - 4), K); d.rectangle((4, 4, w - 5, hh - 5), C(fill)); d.rectangle((4, 4, w - 5, 7), C(top))
+    for x in (3, w - 4):
+        for y in (3, hh - 4): d.point((x, y), C(rim))
+    for x in (1, w - 2):  # 마름모
+        for k in range(4): d.line((x - 3 + k, hh // 2 - k, x + 3 - k, hh // 2 - k), C(hi) if k > 1 else C(rim)); d.line((x - 3 + k, hh // 2 + k, x + 3 - k, hh // 2 + k), C(rim))
+    save(i, n)
+sign('sign', '231318', '3a1c22', 'd09a34', 'ffe08a'); sign('signon', '5a1c20', '7a262a', 'ffe08a', 'fff6d0')
+def say_(d): d.rectangle((2, 2, 13, 10), W); d.rectangle((1, 3, 14, 9), W); d.polygon([(4, 11), (8, 11), (4, 14)], W); d.line((2, 10, 13, 10), S2); [d.rectangle((x, 6, x + 1, 7), K) for x in (4, 7, 10)]
+def mail_(d): d.rectangle((1, 3, 14, 12), W); d.line((1, 12, 14, 12), S2); d.line((1, 3, 7, 8), S2); d.line((14, 3, 8, 8), S2); d.rectangle((6, 7, 9, 10), R1); d.rectangle((6, 7, 7, 8), R2)
+small('i_say', 16, say_); small('i_mail', 16, mail_)
