@@ -1,29 +1,33 @@
 // 수치를 모은 곳. 세기나 값을 바꾸려면 이 파일만 고치면 된다
 import { ARMS } from './arms.js';
 export const START = 'katana', HP = 100, MOVE = 3.9, SWING = 1.5;
-// 무기 등급. 마지막 요도는 아래 DEMON 에 적힌 것만 나온다. glow 는 칼자국 색
-export const GRADE = [{ ko: '일반', col: '#c5c8cc', k: 1, opt: 0, glow: 0 }, { ko: '고급', col: '#46c05a', k: 1.3, opt: 1, glow: 11 }, { ko: '희귀', col: '#3f8cff', k: 1.7, opt: 1, glow: 22 }, { ko: '영웅', col: '#a864ff', k: 2.3, opt: 2, glow: 33 }, { ko: '요도', col: '#ff4a36', k: 3.6, opt: 2, glow: 36 }];
+// 무기 등급. 마지막 요도는 아래 DEMON 에 적힌 것만 나온다. fx 는 붙는 특수 효과의 수, glow 는 칼자국 색
+export const GRADE = [{ ko: '일반', col: '#c5c8cc', k: 1, opt: 0, glow: 0 }, { ko: '고급', col: '#46c05a', k: 1.3, opt: 1, glow: 11 }, { ko: '희귀', col: '#3f8cff', k: 1.7, opt: 1, glow: 22 }, { ko: '영웅', col: '#a864ff', k: 2.3, opt: 2, glow: 33 }, { ko: '전설', col: '#ff8c2e', k: 2.9, opt: 2, fx: 1, glow: 34 }, { ko: '신화', col: '#ffc814', k: 3.6, opt: 3, fx: 2, glow: 35 }, { ko: '초월', col: '#6fe8ff', k: 4.5, opt: 3, fx: 3, glow: 37 }, { ko: '요도', col: '#ff4a36', k: 4, opt: 2, glow: 36 }], YODO = 7;
 // 떨어질 확률: 적 하나마다, 그리고 떨어졌을 때의 등급 무게
-export const DROP = { foe: .01, big: .08, odds: [56, 29, 11, 3, 1], boss: [0, 0, 62, 30, 8], elite: [0, 40, 42, 16, 2] };
+export const DROP = { foe: .01, big: .08, odds: [56, 28.6, 11, 3, .4, 0, 0, 1], elite: [0, 40, 40, 15, 3, 0, 0, 2] };
 // 떨어지는 무기를 해금하는 값. 0 은 처음부터 떨어진다. 요도는 그 무기를 해금해야 나온다
 export const ARM_COST = { katana: 0, hwando: 0, long: 0, hatchet: 0, spear: 0, staff: 0, flail: 0, dagger: 150, tachi: 150, twin: 250, club: 250, axe: 300, trident: 300, glaive: 400, pike: 400, great: 500, longflail: 500, fiend: 600, blood: 700, scythe: 800, double: 800, ghost: 900, halberd: 1000, horse: 1200, chainball: 1400 };
 export const FREE = Object.keys(ARM_COST).filter(k => !ARM_COST[k]);
-// 말도 안 되게 좋은 무기. 규칙을 하나씩 깬다
+// 특수 효과. 전설은 하나, 신화는 둘, 초월은 셋이 무작위로 붙는다. 수치는 game.js 의 '특수 효과'에 있다
+export const FX = { zap: ['번개', '벨 때마다 번개가 둘에게 옮겨붙는다'], ember: ['불씨', '쓰러진 적 넷마다 터진다'], frost: ['서리', '세 번째 베기에 맞은 적이 1초 언다'], leech: ['흡혈', '벨 때마다 체력 +1'], crit: ['급소', '다섯 번에 한 번 두 배로 벤다'], exec: ['처형', '체력이 바닥난 적은 바로 쓰러진다'], quake: ['지진', 'B와 커맨드마다 땅이 터진다'], shade: ['잔상', '벤 자리를 잔상이 한 번 더 벤다'], swift: ['질풍', '적을 쓰러뜨리면 3초 동안 공격 속도 +40'], guard: ['수호', '12초마다 피해를 한 번 막는다'], flow: ['기세', '커맨드의 피해가 40% 오른다'] };
+// 말도 안 되게 좋은 무기. 규칙을 하나씩 깬다. 저마다 특수 효과도 둘(fx)씩 정해져 있다
 export const DEMON = [
-  { id: 'wolgwang', ko: '월광', arm: 'tachi', say: '휘두를 때마다 초승달이 날아간다' },
-  { id: 'noemyeong', ko: '뇌명', arm: 'katana', say: '벨 때마다 번개가 다섯에게 옮겨붙는다' },
-  { id: 'cheongeom', ko: '천검', arm: 'twin', say: '칼 여덟 자루가 둘레를 돌며 벤다' },
-  { id: 'eophwa', ko: '업화', arm: 'longflail', say: '쓰러진 적이 터져 둘레를 태운다' },
-  { id: 'baekgwi', ko: '백귀', arm: 'blood', say: '쓰러진 적이 원혼이 되어 다른 적을 문다' },
-  { id: 'chalna', ko: '찰나', arm: 'hwando', say: '세 번째 베기마다 시간이 2초 멈춘다' },
-  { id: 'gwancheon', ko: '관천', arm: 'pike', say: '찌르기가 화면 끝까지 꿰뚫는다' },
-  { id: 'hwangcheon', ko: '황천', arm: 'scythe', say: '적을 끌어모으고, 벨 때마다 체력이 찬다' }];
+  { id: 'wolgwang', ko: '월광', arm: 'tachi', fx: ['shade', 'swift'], say: '휘두를 때마다 초승달이 날아간다' },
+  { id: 'noemyeong', ko: '뇌명', arm: 'katana', fx: ['crit', 'swift'], say: '벨 때마다 번개가 다섯에게 옮겨붙는다' },
+  { id: 'cheongeom', ko: '천검', arm: 'twin', fx: ['guard', 'crit'], say: '칼 여덟 자루가 둘레를 돌며 벤다' },
+  { id: 'eophwa', ko: '업화', arm: 'longflail', fx: ['quake', 'flow'], say: '쓰러진 적이 터져 둘레를 태운다' },
+  { id: 'baekgwi', ko: '백귀', arm: 'blood', fx: ['leech', 'exec'], say: '쓰러진 적이 원혼이 되어 다른 적을 문다' },
+  { id: 'chalna', ko: '찰나', arm: 'hwando', fx: ['frost', 'flow'], say: '세 번째 베기마다 시간이 2초 멈춘다' },
+  { id: 'gwancheon', ko: '관천', arm: 'pike', fx: ['exec', 'crit'], say: '찌르기가 화면 끝까지 꿰뚫는다' },
+  { id: 'hwangcheon', ko: '황천', arm: 'scythe', fx: ['guard', 'quake'], say: '적을 끌어모으고, 벨 때마다 체력이 찬다' }];
 // 무기에 붙는 능력치: 이름과 [최소, 최대]. 등급이 오를수록 커진다
 export const OPT = { atk: ['공격력', 2, 4], as: ['공격 속도', 10, 20], far: ['공격 거리', 2, 4], mv: ['이동 속도', 6, 12], art: ['기술 피해', 6, 12], kill: ['처치 10번마다 체력', 1, 3], def: ['방어력', 1, 2] };
-const PRE = ['낡은', '벼린', '푸른 서리', '밤울음'];
+const PRE = ['낡은', '벼린', '푸른 서리', '밤울음', '용울음', '하늘 가른', '끝을 넘은'];
 const r = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.random() * L.length | 0];
 // 무기 하나를 만든다. up 은 대장간 단계, min 은 지난 분
-export function make(g, up, min = 0, arm, demon) { const own = up.arms || Object.keys(ARMS), D = g === 4 ? demon || pick(DEMON.filter(d => own.includes(d.arm))) : null, id = D ? D.arm : arm || pick(own), G = GRADE[g], A = ARMS[id], w = { id, g, demon: D?.id, ko: D ? D.ko : `${PRE[g]} ${A.ko}`, say: D?.say, atk: Math.max(1, Math.round((10 * G.k * (1 + .07 * min) * (arm ? 1 : r(.92, 1.1)) + 2 * up.atk) * A.k)), as: A.as + 5 * up.as, far: up.far, opt: {} }; const keys = Object.keys(OPT); while (Object.keys(w.opt).length < G.opt) { const k = pick(keys), [, a, b] = OPT[k]; w.opt[k] ??= Math.round(r(a, b) * (1 + .5 * g)); } return w; }
+export function make(g, up, min = 0, arm, demon) { const own = up.arms || Object.keys(ARMS), D = g === YODO ? demon || pick(DEMON.filter(d => own.includes(d.arm))) : null, id = D ? D.arm : arm || pick(own), G = GRADE[g], A = ARMS[id], w = { id, g, demon: D?.id, ko: D ? D.ko : `${PRE[g]} ${A.ko}`, say: D?.say, fx: D ? [...D.fx] : [], atk: Math.max(1, Math.round((10 * G.k * (1 + .07 * min) * (arm ? 1 : r(.92, 1.1)) + 2 * up.atk) * A.k)), as: A.as + 5 * up.as, far: up.far, opt: {} }; const keys = Object.keys(OPT); while (Object.keys(w.opt).length < G.opt) { const k = pick(keys), [, a, b] = OPT[k]; w.opt[k] ??= Math.round(r(a, b) * (1 + .5 * (D ? 4 : g))); } const L = Object.keys(FX); while (!D && w.fx.length < (G.fx || 0)) w.fx.push(...L.splice(Math.random() * L.length | 0, 1)); return w; }
+// 무기에 적는 효과들: [이름, 하는 일]. 요도는 제 효과가 맨 앞에 온다
+export const powers = w => [...(w.say ? [[w.ko, w.say]] : []), ...w.fx.map(k => FX[k])];
 export function draw(odds, up) { let x = Math.random() * odds.reduce((a, b) => a + b, 0), g = odds.findIndex(v => (x -= v) < 0); if (g < 0) g = 0; up.n = (up.n || 0) + 1; if (up.luck && up.n % LUCK[up.luck] === 0 && g < 3) g++; return g; }
 const LUCK = [0, 10, 8, 6, 5, 4, 3];
 // 대장간: 떨어지는 무기와 처음 드는 무기에 모두 붙는다
@@ -44,10 +48,13 @@ export function temper(u, s, r = Math.random() * 100) { const k = u.id, l = s.fo
 export const wage = t => Math.floor(t / 4);
 // 처음 보는 무기에 다가갔을 때: 다가가는 때, 머무는 때, 풀리는 때(초), 시간이 흐르는 빠르기, 다가가는 배율, 알아보는 거리
 export const MEET = { into: .28, hold: 1.15, out: .4, slow: .1, zoom: 1.5, near: 1.7 };
-// 등에 메는 무기 수, 바닥 무기와 합성할 수 있는 가장 높은 등급(3 영웅까지 나온다. 요도는 떨어져야만 얻는다)
-export const BACK = 2, FUSE = 2;
+// 등에 메는 무기 수, 바닥 무기와 합성할 수 있는 가장 높은 등급(신화 둘이면 초월이 나온다. 요도는 떨어져야만 얻는다)
+export const BACK = 2, FUSE = 5;
 // 땅 어딘가에 생기는 주먹밥과 자석: every 초마다 하나, near~far 떨어진 곳에. heal 주먹밥이 채우는 체력. 지도는 view 미터까지 보인다
 export const AID = { first: 30, every: 40, near: 9, far: 16, max: 4, heal: 30 }, MAP = { view: 22 };
+// 손맛. LAG: 한 글쇠만 거듭 누를 때 마지막 동작 뒤에 숨 고르는 때(초). 커맨드로 이어지면 없다. a 는 A 셋째, b 는 B, same 은 BB 처럼 한 글쇠로 된 커맨드
+// CMD: 글쇠를 섞은 커맨드가 더 세게 때리는 만큼(두 글쇠, 한 글쇠가 늘 때마다). STEP: 벨 때 걸음(칼이 나가는 동안, 거둘 때, 저절로 벨 때, 그때 뒷걸음)
+export const LAG = { a: .28, b: .24, same: .3 }, CMD = { mix: .4, more: .15, same: 0 }, STEP = { cut: .26, rest: .5, auto: .78, back: .62 };
 // 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초)
 export const AUTO = { pow: [14, 14, 18], draw: 22, rate: 1.05, rest: .45 }, LIGHT = { pow: [24, 24, 40] };
 // 예전의 공용 스킬: 이름과 값. 그림 차례이기도 하고, 예전 기록의 노잣돈을 돌려줄 때 쓴다
@@ -58,7 +65,7 @@ export const SAY = { iai: '칼을 거두었다가 앞을 크게 벤다', flash: 
 // 스킬 강화: 한 단계마다 그 스킬을 쓸 때의 공격력이 오르고, 5와 10단계에서 1초 빨리 돌아온다
 export const ART = { max: 10, atk: l => 3 * l, cd: (s, l) => s.cd - (l >= 5) - (l >= 10), cost: (s, l) => 40 + Math.round(s.cost / 100) * 10 + 35 * l };
 // 바닥에 놓인 무기: life 등급마다 머무는 때(초), max 한꺼번에 놓이는 수(요도는 빼고), old 버린 것이 머무는 때, tall 가장 큰 키(도트)
-export const LIE = { life: [14, 20, 40, 60, 180], max: 4, old: 5, tall: 40 };
+export const LIE = { life: [14, 20, 40, 60, 90, 120, 180, 180], max: 4, old: 5, tall: 40 };
 // 유물. icon 은 img/relics.png 의 칸
 export const RELIC = [
   { id: 'atk', icon: 0, ko: '귀신 잡는 칼', max: 8, say: '공격력 +3' }, { id: 'as', icon: 10, ko: '바람 부채', max: 6, say: '공격 속도 +16' }, { id: 'far', icon: 8, ko: '긴 손', max: 5, say: '공격 거리 +2' }, { id: 'mv', icon: 11, ko: '마른 짚신', max: 5, say: '이동 속도 +12' },

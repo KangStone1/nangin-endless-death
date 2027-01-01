@@ -16,7 +16,7 @@ await p.evaluate(() => put(0, 'spear')); await run(1.8); s = await st(); ok('다
 // 등에 멘 것부터 합치고, 가진 것끼리도 이어서 합쳐진다
 await hold([['katana', 2], ['spear', 0]]); await p.evaluate(() => put(0, 'axe')); await run(2); s = await st(); ok('쥔 무기는 그대로', s.w === 'katana' && await all() === '21', await all());
 await hold([['katana', 2], ['spear', 1], ['flail', 0]]); await p.evaluate(() => put(0, 'axe')); await run(4); ok('0 하나로 이어서 영웅까지', await all() === '3', await all());
-await hold([['katana', 0], ['spear', 1], ['axe', 1]]); await run(1.5); s = await st(); ok('가진 것끼리 합쳐진다', s.w === 'katana' && await all() === '02', await all()); await hold([['katana', 3], ['spear', 3], ['axe', 3]]); await run(1.5); ok('영웅끼리는 그대로', await all() === '333');
+await hold([['katana', 0], ['spear', 1], ['axe', 1]]); await run(1.5); s = await st(); ok('가진 것끼리 합쳐진다', s.w === 'katana' && await all() === '02', await all()); await hold([['katana', 6], ['spear', 6], ['axe', 6]]); await run(1.5); ok('초월끼리는 그대로', await all() === '666');
 // 바꿔 들기: 세 번이면 제자리
 await hold([['great', 2], ['katana', 1], ['spear', 0]]); await run(.5); const seq = []; for (let i = 0; i < 3; i++) { await tap('#swap'); await run(.5); seq.push((await st()).w); } ok('단추 하나로 돌아가며 든다', seq.join() === 'katana,spear,great', seq.join('>')); await tap('#swap'); await tap('#swap'); ok('너무 빠르면 한 번만', (await st()).w === 'katana'); await run(.5); await p.keyboard.press('q'); await run(.5); ok('Q 키', (await st()).w === 'spear');
 // 다 찼고 합쳐지지도 않으면: 낮은 것은 지나치고, 높은 것만 묻는다
