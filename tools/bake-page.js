@@ -1,10 +1,12 @@
 // 키트의 적과 보스를 세워 놓고 도트 시트로 굽는다. bake.mjs 가 kit/ 을 SRC 로 이어 준다
 import * as THREE from 'three';
 import { PixelRenderer } from 'SRC/render.js'; import { Foe } from 'SRC/foe.js'; import { Boss } from 'SRC/boss.js'; import { Rakshasa } from 'SRC/rakshasa.js'; import { Lord } from 'SRC/lords.js'; import { CLIPS } from 'SRC/rig.js';
+import { K } from '../src/px.js';
 const c = document.querySelector('canvas'), R = new PixelRenderer(c, 64, 64), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const PITCH = .72, line = h => R.post.uniforms.uLine.value.set(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
 // anims: { 이름: { n, cell, grab(i) → 중심 {x,z} } }, dirs 여덟 또는 다섯(나머지는 게임에서 뒤집는다)
 function sheet(anims, dirs, px) {
+  if (px > .035) { px /= K; for (const a of Object.values(anims)) a.cell = Math.ceil(a.cell * K / 2) * 2; } /* 유물 그림(.031)은 화면 점과 따로라서 그대로 */
   const meta = {}, LIM = Math.max(2112, ...Object.values(anims).map(a => a.n * a.cell)); let x = 0, y = 0, h = 0, W = 0; // 옆에 자리가 있으면 나란히 담는다
   for (const [k, a] of Object.entries(anims)) { const w = a.n * a.cell, t = a.cell * dirs; if (x && (dirs < 8 || x + w > LIM || t > h)) { y += h; x = h = 0; } meta[k] = { x, y, n: a.n, c: a.cell, f: Math.round(a.cell / 2 + (a.lift ?? .8) * Math.cos(PITCH) / px) }; /* f 발이 닿는 높이 */ x += w; h = Math.max(h, t); W = Math.max(W, x); }
   const H = y + h, o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d');
@@ -35,4 +37,4 @@ window.bakeTown = async () => { const r = window.town(sheet, R, line, .04), i = 
 import './land-page.js'; window.bakeLand = async (k, f) => window.rim(window.land(k, f, sheet, R, line, .04));
 // 마을에 서 있는 사람: 게임의 몸을 그대로 세워 숨 쉬는 한 바퀴를 굽는다
 import { Hero } from '../src/hero.js'; import { MOVES } from '../kit/moves.js'; import { WHO } from '../src/who.js';
-window.bakeWho = i => { const N = new Hero(R), T = MOVES.idle.dur, n = 12; R.theme('sprite'); line('#dfe9f2'); N.body(i); N.equip(WHO[i].start); N.base.set(0, 0, 0); N.yaw = .35; N.play('idle', { blend: 0 }); let at = 0; const go = t => { while (at < t - 1e-6) { N.step(1 / 120); at += 1 / 120; } }; go(T * 2); return sheet({ work: { n, cell: 88, grab: k => { go(T * (2 + k / n)); return { x: 0, z: 0 }; }, flush: () => N.flush() } }, 1, .04); };
+window.bakeWho = i => { const N = new Hero(R), T = MOVES.idle.dur, n = 12; R.theme('sprite'); line('#dfe9f2'); N.body(i); N.equip(WHO[i].start); N.base.set(0, 0, 0); N.yaw = .35; N.play('idle', { blend: 0 }); let at = 0; const go = t => { while (at < t - 1e-6) { N.step(1 / 120); at += 1 / 120; } }; go(T * 2); const r = sheet({ work: { n, cell: 88, grab: k => { go(T * (2 + k / n)); return { x: 0, z: 0 }; }, flush: () => N.flush() } }, 1, .04); N.show(false); for (const m of N.meshes || []) m.visible = false; N.vis = false; N.gear?.(); if (N.twinM) N.twinM.visible = false; for (const c of R.scene.children) c.visible = false; return r; };
