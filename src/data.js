@@ -1,6 +1,6 @@
 // 수치를 모은 곳. 세기나 값을 바꾸려면 이 파일만 고치면 된다
 import { ARMS } from './arms.js';
-export const START = 'hwando', HP = 100, MOVE = 3.9, SWING = 1.5;
+export const START = 'katana', HP = 100, MOVE = 3.9, SWING = 1.5;
 // 무기 등급. 마지막 요도는 아래 DEMON 에 적힌 것만 나온다. glow 는 칼자국 색
 export const GRADE = [{ ko: '일반', col: '#c5c8cc', k: 1, opt: 0, glow: 0 }, { ko: '고급', col: '#46c05a', k: 1.3, opt: 1, glow: 11 }, { ko: '희귀', col: '#3f8cff', k: 1.7, opt: 1, glow: 22 }, { ko: '영웅', col: '#a864ff', k: 2.3, opt: 2, glow: 33 }, { ko: '요도', col: '#ff4a36', k: 3.6, opt: 2, glow: 36 }];
 // 떨어질 확률: 적 하나마다, 그리고 떨어졌을 때의 등급 무게
@@ -29,6 +29,10 @@ export const FORGE = [
   { id: 'as', ko: '무게 덜기', max: 10, cost: l => 50 + 45 * l, say: l => `공격 속도 +${5 * l}` },
   { id: 'far', ko: '날 늘이기', max: 8, cost: l => 60 + 60 * l, say: l => `공격 거리 +${l}` },
   { id: 'luck', ko: '좋은 쇠', max: 6, cost: l => 120 + 140 * l, say: l => l ? `무기 ${LUCK[l]}개마다 하나는 한 등급 높게` : '무기가 한 등급 높게 나온다' }];
+// 강화가 될 가망: 열 번 가운데 몇 번. 단계가 오를수록 줄고, 실패할 때마다 다음 가망이 하나 는다
+export const chance = (u, l, miss = 0) => Math.min(10, 10 - Math.floor(l / u.max * 6) + miss);
+// 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초), step A 로 파고드는 거리
+export const AUTO = { pow: [14, 14, 18], draw: 22, rate: 1.05, rest: .45 }, LIGHT = { pow: [24, 24, 40], step: .45 };
 // 해금하는 스킬. cd 는 다시 쓰기까지(초)
 export const SKILL = [
   { id: 'iai', ko: '발도일섬', cost: 0, cd: 6, say: '칼을 거두었다가 앞을 크게 벤다' }, { id: 'flash', ko: '섬광', cost: 120, cd: 5, say: '빛처럼 꿰뚫고 지나간다' }, { id: 'gale', ko: '혈풍', cost: 200, cd: 8, say: '둘레의 적을 빨아들이며 벤다' },
