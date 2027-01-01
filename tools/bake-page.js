@@ -25,5 +25,7 @@ const pool = {}; window.boss = (who, atks, px, cell) => { R.world(0); R.theme('s
   const an = { walk: A('walk', 0, L, 8, 1) }; atks.forEach(([s, a, z, n], i) => an['a' + i] = A(s, a, z, n)); an.die = A('die', .6, 3, 7); const r = sheet(an, 5, px); b.on = false; b.show(false); return r; };
 window.ready = 1;
 // 마을은 town-page.js 에. 같은 화면과 시트를 쓴다
-import './town-page.js'; window.bakeTown = () => window.town(sheet, R, line, .04); window.bakeFolk = who => window.folk(who, sheet, R, line, .04);
+import './town-page.js'; // 우편함은 눈에 띄게 붉은 칠로 바꾼다
+const RED = { '5a2829': [198, 40, 36], '7a3a34': [232, 74, 52], '454858': [140, 26, 32], '1c1e2b': [74, 14, 24], c5c8cc: [246, 244, 236] };
+window.bakeTown = async () => { const r = window.town(sheet, R, line, .04), i = new Image(); i.src = r.url; await i.decode(); const o = document.createElement('canvas'); o.width = i.width; o.height = i.height; const q = o.getContext('2d'); q.drawImage(i, 0, 0); const m = (r.meta?.anims || r.meta || r.anims).post, D = q.getImageData(m.x, m.y, m.c, m.c), d = D.data; for (let k = 0; k < d.length; k += 4) { const t = RED[[0, 1, 2].map(j => d[k + j].toString(16).padStart(2, '0')).join('')]; if (t && d[k + 3]) d.set(t, k); } q.putImageData(D, m.x, m.y); return { ...r, url: o.toDataURL() }; }; window.bakeFolk = who => window.folk(who, sheet, R, line, .04);
 import './land-page.js'; window.bakeLand = async (k, f) => window.rim(window.land(k, f, sheet, R, line, .04));
