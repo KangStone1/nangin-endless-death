@@ -20,7 +20,7 @@ const VIEW = { keeper: { x: -9.4, z: 2.7, h: 1.05, s: 2, y: .22 }, post: { x: -1
 const own = f => f?.who !== undefined || f?.id === 'store' || f?.id === 'dummy';
 export const T = { cam: null, res: null, zoom: 0, flare: 0, on: false, t: 0, near: null, talk: null, hit: 0, spark: [], look: 0 };
 let N, g, W, H, land, hook;
-export const open = (n, ctx, h) => { N = n; g = ctx; hook = h; for (const k of ['town', 'smith', 'store', 'seer', 'keeper', 'grove']) A.sheet(k); };
+export const open = (n, ctx, h) => { N = n; g = ctx; hook = h; for (const k of ['town', 'shots', 'smith', 'store', 'seer', 'keeper', 'grove']) A.sheet(k); };
 // 땅과 절벽은 첫 화면이 떠 있는 동안 미리 그려 둔다
 export const warm = () => { const go = () => { if (land) return; job ??= paint(); const r = job.next(); if (r.done) { land = r.value; setTimeout(() => ready(g), 30); } else setTimeout(go, 16); }; setTimeout(go, 300); };
 export const size = (w, h) => { W = w; H = h; };

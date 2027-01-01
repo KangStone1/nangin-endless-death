@@ -108,9 +108,13 @@ export const RELIC = [
   { id: 'lamp', icon: 20, ko: '혼불 등', max: 5, say: '혼을 15% 더 얻는다' }, { id: 'burr', icon: 21, ko: '밤송이', max: 4, say: '다치면 둘레의 적을 찌른다' }, { id: 'scroll', icon: 22, ko: '비전서', max: 5, say: '커맨드와 스킬 피해 +12%' }, { id: 'gourd', icon: 23, ko: '환생 호리병', max: 1, say: '쓰러지면 한 번 다시 일어난다' },
   /* 저절로 베기를 키우는 것(idle). 서로 다른 셋을 모으면 무아: 스킬도 저절로 나간다 */
   { id: 'knack', icon: 24, idle: 1, ko: '손때 묻은 목검', max: 6, say: '저절로 베기 피해 +12%' }, { id: 'glove', icon: 25, idle: 1, ko: '가죽 장갑', max: 5, say: '저절로 베기가 12% 빨라진다' }, { id: 'puppet', icon: 26, idle: 1, ko: '꼭두각시', max: 4, say: '저절로 벨 때 20% 확률로 한 번 더 벤다' }, { id: 'reel', icon: 27, idle: 1, ko: '긴 실타래', max: 4, say: '저절로 베는 칼이 더 멀리 닿는다' },
-  { id: 'reed', icon: 28, idle: 1, ko: '대피리', max: 4, say: '저절로 네 번 벨 때마다 칼바람 +1' }, { id: 'stone', icon: 29, idle: 1, ko: '피 먹은 숫돌', max: 3, say: '저절로 베어 쓰러뜨리면 체력 +1' }, { id: 'beads', icon: 30, idle: 1, ko: '무념의 구슬', max: 4, say: 'A와 B를 안 누르면 저절로 베기가 점점 세진다. 최대 +20%' }, { id: 'top', icon: 31, idle: 1, ko: '팽이', max: 3, say: '저절로 세 번째 벨 때 둘레를 모두 벤다. 겹칠수록 +20%' }];
+  { id: 'reed', icon: 28, idle: 1, ko: '대피리', max: 4, say: '저절로 네 번 벨 때마다 칼바람 +1' }, { id: 'stone', icon: 29, idle: 1, ko: '피 먹은 숫돌', max: 3, say: '저절로 베어 쓰러뜨리면 체력 +1' }, { id: 'beads', icon: 30, idle: 1, ko: '무념의 구슬', max: 4, say: 'A와 B를 안 누르면 저절로 베기가 점점 세진다. 최대 +20%' }, { id: 'top', icon: 31, idle: 1, ko: '팽이', max: 3, say: '저절로 세 번째 벨 때 둘레를 모두 벤다. 겹칠수록 +20%' },
+  /* 저절로 공격하는 것(gun). 셈은 src/guns.js */
+  { id: 'dart', icon: 45, gun: 1, ko: '비수 주머니', max: 5, say: '1초마다 가까운 적에게 비수 +1' }, { id: 'club', icon: 46, gun: 1, ko: '도깨비 방망이', max: 5, say: '던지면 돌아오는 방망이 +1' }, { id: 'oil', icon: 47, gun: 1, ko: '기름 항아리', max: 5, say: '떨어진 자리가 불타는 항아리 +1' }, { id: 'musk', icon: 48, gun: 1, ko: '독향 주머니', max: 5, say: '둘레의 적이 독에 계속 다친다' },
+  { id: 'sash', icon: 49, gun: 1, ko: '붉은 댕기', max: 5, say: '왼쪽과 오른쪽을 번갈아 후려친다' }, { id: 'ball', icon: 50, gun: 1, ko: '쇠구슬', max: 5, say: '적 사이를 튕겨 다니는 구슬 +1' }, { id: 'crow', icon: 51, gun: 1, ko: '길들인 까마귀', max: 5, say: '적을 쪼고 돌아오는 까마귀 +1' }, { id: 'rain', icon: 52, gun: 1, ko: '화살비', max: 5, say: '4초마다 적 위로 화살이 쏟아진다' },
+  { id: 'gong', icon: 53, gun: 1, ko: '범종', max: 5, say: '5초마다 종소리가 적을 밀어낸다' }, { id: 'frost', icon: 54, gun: 1, ko: '얼음꽃', max: 5, say: '6초마다 둘레의 적을 얼린다' }, { id: 'cloud', icon: 55, gun: 1, ko: '먹구름', max: 4, say: '적을 따라가 벼락을 떨구는 구름 +1' }, { id: 'totem', icon: 56, gun: 1, ko: '장승', max: 5, say: '9초마다 불을 쏘는 장승을 세운다' }];
 // 무아: need 만큼 모으면 깨어난다. wait 저절로 나가는 스킬 사이, call 하나라도 지니면 나머지가 이만큼 더 잘 나온다, calm 구슬이 다 차는 데 걸리는 초
-export const SELF = { ko: '무아', need: 3, wait: .9, call: 1.8, calm: 5 };
+export const SELF = { ko: '무아', need: 3, wait: .9, call: 2.4, calm: 5 };
 // 창고의 봉인: 봉인한 무기와 유물은 나오지 않는다. free 처음 칸, max 가장 많은 칸, 값은 칸마다 오른다. arms, rel 만큼은 남겨야 한다
 export const SEAL = { free: 3, max: 20, arms: 5, rel: 8, cost: n => 100 + 50 * (n - 3) };
 // 레벨이 오르면 빛이 번쩍이고 이만큼 뒤에 유물 창이 뜬다(초)
@@ -126,7 +130,7 @@ export const MATE = [
   { id: 'fire', need: ['fire', 'far', 'mv'], ways: ['glaive', 'staff'], of: '월도와 봉', ko: '불바퀴', col: '#4f9bff', say: '세 번째 A와 B마다 여우불이 돌며 퍼진다', pow: 32 },
   { id: 'hook', need: ['hook', 'pull', 'cd'], ways: ['flail'], of: '편곤', ko: '사슬 회오리', col: '#ff4a36', say: '세 번째 A와 B마다 적을 끌어모아 후려친다', pow: 62 }];
 // 지닌 무기가 부르는 유물이 나올 무게(다른 유물은 1). 모은 수가 0, 1, 2 일 때
-export const CALL = [2.4, 2.4, 3.2];
+export const CALL = [3, 3, 4.2];
 export const mateOf = arm => MATE.find(m => m.ways.includes(ARMS[arm].way));
 export const needXp = lv => Math.round(6 + lv * 4 + lv * lv * .55);
 // 적. from 나오기 시작하는 때(초), reach 닿는 거리, xp 혼, r 몸집
