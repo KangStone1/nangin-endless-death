@@ -4,7 +4,10 @@ export const START = 'katana', HP = 100, MOVE = 3.9, SWING = 1.5;
 // 무기 등급. 마지막 요도는 아래 DEMON 에 적힌 것만 나온다. glow 는 칼자국 색
 export const GRADE = [{ ko: '일반', col: '#c5c8cc', k: 1, opt: 0, glow: 0 }, { ko: '고급', col: '#46c05a', k: 1.3, opt: 1, glow: 11 }, { ko: '희귀', col: '#3f8cff', k: 1.7, opt: 1, glow: 22 }, { ko: '영웅', col: '#a864ff', k: 2.3, opt: 2, glow: 33 }, { ko: '요도', col: '#ff4a36', k: 3.6, opt: 2, glow: 36 }];
 // 떨어질 확률: 적 하나마다, 그리고 떨어졌을 때의 등급 무게
-export const DROP = { foe: .014, big: .09, odds: [56, 29, 11, 3, 1], boss: [0, 0, 62, 30, 8] };
+export const DROP = { foe: .014, big: .09, odds: [56, 29, 11, 3, 1], boss: [0, 0, 62, 30, 8], elite: [0, 40, 42, 16, 2] };
+// 떨어지는 무기를 해금하는 값. 0 은 처음부터 떨어진다. 요도는 그 무기를 해금해야 나온다
+export const ARM_COST = { katana: 0, hwando: 0, long: 0, hatchet: 0, spear: 0, staff: 0, flail: 0, dagger: 150, tachi: 150, twin: 250, club: 250, axe: 300, trident: 300, glaive: 400, pike: 400, great: 500, longflail: 500, fiend: 600, blood: 700, scythe: 800, double: 800, ghost: 900, halberd: 1000, horse: 1200, chainball: 1400 };
+export const FREE = Object.keys(ARM_COST).filter(k => !ARM_COST[k]);
 // 말도 안 되게 좋은 무기. 규칙을 하나씩 깬다
 export const DEMON = [
   { id: 'wolgwang', ko: '월광', arm: 'tachi', say: '휘두를 때마다 초승달이 날아간다' },
@@ -20,7 +23,7 @@ export const OPT = { atk: ['공격력', 2, 4], as: ['공격 속도', 10, 20], fa
 const PRE = ['낡은', '벼린', '푸른 서리', '밤울음'];
 const r = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.random() * L.length | 0];
 // 무기 하나를 만든다. up 은 대장간 단계, min 은 지난 분
-export function make(g, up, min = 0, arm, demon) { const D = g === 4 ? demon || pick(DEMON) : null, id = D ? D.arm : arm || pick(Object.keys(ARMS)), G = GRADE[g], A = ARMS[id], w = { id, g, demon: D?.id, ko: D ? D.ko : `${PRE[g]} ${A.ko}`, say: D?.say, atk: Math.max(1, Math.round((10 * G.k * (1 + .07 * min) * (arm ? 1 : r(.92, 1.1)) + 2 * up.atk) * A.k)), as: A.as + 5 * up.as, far: up.far, opt: {} }; const keys = Object.keys(OPT); while (Object.keys(w.opt).length < G.opt) { const k = pick(keys), [, a, b] = OPT[k]; w.opt[k] ??= Math.round(r(a, b) * (1 + .5 * g)); } return w; }
+export function make(g, up, min = 0, arm, demon) { const own = up.arms || Object.keys(ARMS), D = g === 4 ? demon || pick(DEMON.filter(d => own.includes(d.arm))) : null, id = D ? D.arm : arm || pick(own), G = GRADE[g], A = ARMS[id], w = { id, g, demon: D?.id, ko: D ? D.ko : `${PRE[g]} ${A.ko}`, say: D?.say, atk: Math.max(1, Math.round((10 * G.k * (1 + .07 * min) * (arm ? 1 : r(.92, 1.1)) + 2 * up.atk) * A.k)), as: A.as + 5 * up.as, far: up.far, opt: {} }; const keys = Object.keys(OPT); while (Object.keys(w.opt).length < G.opt) { const k = pick(keys), [, a, b] = OPT[k]; w.opt[k] ??= Math.round(r(a, b) * (1 + .5 * g)); } return w; }
 export function draw(odds, up) { let x = Math.random() * odds.reduce((a, b) => a + b, 0), g = odds.findIndex(v => (x -= v) < 0); if (g < 0) g = 0; up.n = (up.n || 0) + 1; if (up.luck && up.n % LUCK[up.luck] === 0 && g < 3) g++; return g; }
 const LUCK = [0, 10, 8, 6, 5, 4, 3];
 // 대장간: 떨어지는 무기와 처음 드는 무기에 모두 붙는다
@@ -59,6 +62,8 @@ export const FOE = {
   straw: { from: 170, hp: 110, v: 1.25, dmg: 18, reach: 1.5, xp: 8, r: .6, w: 1.2, big: 1 }, water: { from: 210, hp: 32, v: 1.9, dmg: 11, reach: 1, xp: 2, r: .36, w: 6 }, bone: { from: 280, hp: 42, v: 2, dmg: 13, reach: 1.1, xp: 3, r: .36, w: 6 }, fire: { from: 340, hp: 36, v: 2.6, dmg: 14, reach: 1, xp: 3, r: .36, w: 5 },
   ogre: { from: 400, hp: 200, v: 1.5, dmg: 26, reach: 1.7, xp: 14, r: .65, w: 1.4, big: 1 }, tengu: { from: 450, hp: 48, v: 3, dmg: 15, reach: 1.1, xp: 4, r: .36, w: 5 }, frost: { from: 520, hp: 66, v: 2.1, dmg: 17, reach: 1.1, xp: 4, r: .36, w: 6 }, reaper: { from: 600, hp: 80, v: 2.5, dmg: 20, reach: 1.4, xp: 5, r: .36, w: 6 } };
 export const BOSS = [{ id: 'iron', ko: '무쇠 장수', hp: 900, v: 2, dmg: 20 }, { id: 'tiger', ko: '산군', hp: 1700, v: 2.9, dmg: 24 }, { id: 'raksha', ko: '나찰', hp: 2900, v: 2.5, dmg: 28 }, { id: 'yama', ko: '염라', hp: 4600, v: 2.2, dmg: 34 }];
+// 정예: 무리를 이끌고 나온다. hp 는 그대로 쓰는 값, n 은 몇 마리, pack 은 데려오는 수
+export const ELITE = [{ at: 180, kind: 'straw', ko: '허수아비 대장', hp: 1300, v: 1.6, dmg: 20, n: 1, pack: 14 }, { at: 360, kind: 'ogre', ko: '도깨비 대장', hp: 3600, v: 1.9, dmg: 28, n: 1, pack: 20 }, { at: 480, kind: 'ogre', ko: '도깨비 형제', hp: 3000, v: 2.1, dmg: 30, n: 2, pack: 22 }];
 // 첫 보스는 10분, 그 뒤로는 앞 보스가 나온 지 4분마다(초)
 export const bossAt = n => 600 + 240 * n;
 // 시간이 지날수록 적이 질겨지고 아파진다
