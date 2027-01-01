@@ -1,4 +1,5 @@
 // 소리. 때리고 맞는 소리는 녹음을 겹쳐 구운 hits.mp3, 배경음은 music/ 의 곡, 나머지는 그 자리에서 만든다. 첫 터치 이후에만 난다.
+import { bytes } from './file.js';
 let C = null, out, noise, bus, cuts = null, off = 0; const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 export const sfx = { mute: get('endless_mute') === '1', hush: get('endless_hush') === '1', get ctx() { return C; }, get out() { return out; }, get bus() { return bus; }, save() { put('endless_mute', this.mute ? 1 : 0); put('endless_hush', this.hush ? 1 : 0); session(); } };
 // 아이폰: '재생'으로 알려야 무음 스위치가 켜져 있어도 들린다. 소리를 끄면 다른 앱의 음악을 막지 않는다
@@ -11,7 +12,7 @@ export function wake() {
   noise = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   bus = C.createGain(); bus.gain.value = .8; bus.connect(g);
   // 기기마다 mp3 앞에 붙는 빈 소리의 길이가 달라, 첫 소리가 난 자리로 맞춘다
-  fetch('audio/hits.mp3').then(r => r.arrayBuffer()).then(a => C.decodeAudioData(a, b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .08) i++; off = i / b.sampleRate - .1; cuts = b; }, () => {})).catch(() => {});
+  bytes('audio/hits.mp3').then(a => C.decodeAudioData(a, b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .08) i++; off = i / b.sampleRate - .1; cuts = b; }, () => {})).catch(() => {});
   { const s = C.createBufferSource(); s.buffer = C.createBuffer(1, 1, C.sampleRate); s.connect(out); s.start(); } C.resume?.().catch?.(() => {});
 }
 export const sleep = () => { if (C?.state === 'running') C.suspend().catch(() => {}); };
@@ -42,7 +43,7 @@ export const play = n => { if (!C || sfx.mute || C.state !== 'running') return; 
 // 배경음. 이름: 한 바퀴의 길이(초). 파일 앞뒤로 .25초씩 이어지는 소리가 더 있어 어느 기기에서도 이음매가 없다
 const AIR = { home: 46.5107, ruin: 48, spring: 62.7264, summer: 41.143, autumn: 48.019, winter: 68.7575, boss: 34.0402, king: 39.5028 }, songs = new Map(), mark = {};
 let mood = null, now = null;
-const song = n => { let q = songs.get(n); if (!q) { q = { at: C.currentTime }; songs.set(n, q); if (songs.size > 2) songs.delete([...songs.keys()].find(k => k !== n && k !== mood)); /* 푼 곡은 자리를 많이 차지해 둘까지만 */ fetch(`audio/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((y, x) => C.decodeAudioData(b, y, x))).then(b => { q.buf = b; }, () => { q.bad = C.currentTime; }); } if (q.bad && C.currentTime - q.bad > 15) songs.delete(n); return q.buf; };
+const song = n => { let q = songs.get(n); if (!q) { q = { at: C.currentTime }; songs.set(n, q); if (songs.size > 2) songs.delete([...songs.keys()].find(k => k !== n && k !== mood)); /* 푼 곡은 자리를 많이 차지해 둘까지만 */ bytes(`audio/${n}.mp3`).then(b => new Promise((y, x) => C.decodeAudioData(b, y, x))).then(b => { q.buf = b; }, () => { q.bad = C.currentTime; }); } if (q.bad && C.currentTime - q.bad > 15) songs.delete(n); return q.buf; };
 export function music(name) { if (!C || C.state !== 'running') return; if (sfx.mute || sfx.hush) name = null; const t = C.currentTime; mood = name;
   if (now && now.n !== name) { const { n, s, g, t0 } = now; mark[n] = (t - t0) % AIR[n]; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .25); s.stop(t + 1.5); now = null; }
   if (!name || now) return; const b = song(name); if (!b) return; const s = C.createBufferSource(), g = C.createGain(), L = AIR[name], from = name === 'boss' || name === 'king' ? 0 : mark[name] || 0; // 쉬었다 돌아오면 듣던 데부터

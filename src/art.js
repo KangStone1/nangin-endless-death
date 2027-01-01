@@ -1,9 +1,10 @@
 // 그림: 시트 불러오기, 맞았을 때의 흰 몸, 땅, 칼자국, 도트 글자. 모두 낮은 해상도에서 도트 하나씩 찍는다
+import { at } from './file.js';
 import { SHEETS } from '../foes/sheets.js';
 const TAU = Math.PI * 2;
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const IMG = {}; export { SHEETS };
-const load = n => new Promise((y, x) => { const i = new Image(); i.onload = () => y(i); i.onerror = () => x(new Error(n)); i.src = `foes/${n}.png`; });
+const load = n => new Promise((y, x) => { const i = new Image(); i.onload = () => y(i); i.onerror = () => x(new Error(n)); i.src = at(`foes/${n}.png`); });
 // 한 색으로 칠한 몸
 export function tinted(img, col, a = 1) { const c = canvas(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; }
 // 시트를 부르고 흰 몸까지 만든다. 쓰지 않는 보스는 놓아준다

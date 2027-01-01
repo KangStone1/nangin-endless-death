@@ -10,7 +10,7 @@
 ## 파일
 - `index.html` 화면 틀, `src/` 게임: `data.js` 모든 숫자, `game.js` 싸움, `town.js` 마을, `arms.js` 무기, `hero.js` 낭인, `main.js` 화면과 조작
 - `kit/` 모습과 동작(「낭인: 방랑하는 검귀」에서 가져옴), `foes/` 구워 둔 적과 마을 그림
-- `npm install && npm run build` → `nangin.js`, `npm run bake` → `foes/`, `npm test` → 동작 점검과 화면 찍기(Playwright 필요)
+- `npm install && npm run build` → `nangin.js`, `npm run one` → 모두 든 html 하나(`out/nangin.html`), `npm run bake` → `foes/`, `npm test` → 동작 점검과 화면 찍기(Playwright 필요)
 
 ## 사용한 자료
 - 동작과 기본 몸: Quaternius, Universal Animation Library 1·2 (CC0)
