@@ -20,12 +20,20 @@ export const DEMON = [
   { id: 'chalna', ko: '찰나', arm: 'hwando', fx: ['frost', 'flow'], say: '세 번째 베기마다 시간이 2초 멈춘다' },
   { id: 'gwancheon', ko: '관천', arm: 'pike', fx: ['exec', 'crit'], say: '찌르기가 화면 끝까지 꿰뚫는다' },
   { id: 'hwangcheon', ko: '황천', arm: 'scythe', fx: ['guard', 'quake'], say: '적을 끌어모으고, 벨 때마다 체력이 찬다' }];
+// 무기의 무게. 쥔 무기의 무게가 공격력, 공격 속도, 이동 속도를 정한다. 카타나(3)가 기준이다
+export const KG = { dagger: 1, katana: 3, hwando: 3, staff: 3, hatchet: 3, tachi: 4, fiend: 4, twin: 4, spear: 4, flail: 4, long: 5, blood: 5, trident: 5, pike: 6, ghost: 6, scythe: 6, longflail: 6, glaive: 7, club: 8, axe: 8, halberd: 8, great: 9, double: 9, chainball: 9, horse: 10 };
+// 1 무거울 때마다 피해 dmg 배가 오르고, 공격 속도 as 와 이동 속도 mv 배가 준다
+export const HEFT = { dmg: .04, as: 3, mv: .025 }, tread = id => 1 - HEFT.mv * (KG[id] - 3);
+// 무거울수록 세게 밀어내고 숨을 오래 고른다
+export const push = id => .7 + .06 * KG[id], rest = id => .75 + .05 * KG[id];
+// 무게까지 넣은 무기의 바탕 공격력과 공격 속도
+export const force = id => ARMS[id].k * (1 + HEFT.dmg * (KG[id] - 3)), haste = id => ARMS[id].as - HEFT.as * (KG[id] - 3);
 // 무기에 붙는 능력치: 이름과 [최소, 최대]. 등급이 오를수록 커진다
 export const OPT = { atk: ['공격력', 2, 4], as: ['공격 속도', 10, 20], far: ['공격 거리', 2, 4], mv: ['이동 속도', 6, 12], art: ['기술 피해', 6, 12], kill: ['처치 10번마다 체력', 1, 3], def: ['방어력', 1, 2] };
 const PRE = ['낡은', '벼린', '푸른 서리', '밤울음', '용울음', '하늘 가른', '끝을 넘은'];
 const r = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.random() * L.length | 0];
 // 무기 하나를 만든다. up 은 대장간 단계, min 은 지난 분
-export function make(g, up, min = 0, arm, demon) { const own = up.arms || Object.keys(ARMS), D = g === YODO ? demon || pick(DEMON.filter(d => own.includes(d.arm))) : null, id = D ? D.arm : arm || pick(own), G = GRADE[g], A = ARMS[id], w = { id, g, demon: D?.id, ko: D ? D.ko : `${PRE[g]} ${A.ko}`, say: D?.say, fx: D ? [...D.fx] : [], atk: Math.max(1, Math.round((10 * G.k * (1 + .07 * min) * (arm ? 1 : r(.92, 1.1)) + 2 * up.atk) * A.k)), as: A.as + 5 * up.as, far: up.far, opt: {} }; const keys = Object.keys(OPT); while (Object.keys(w.opt).length < G.opt) { const k = pick(keys), [, a, b] = OPT[k]; w.opt[k] ??= Math.round(r(a, b) * (1 + .5 * (D ? 4 : g))); } const L = Object.keys(FX); while (!D && w.fx.length < (G.fx || 0)) w.fx.push(...L.splice(Math.random() * L.length | 0, 1)); return w; }
+export function make(g, up, min = 0, arm, demon) { const own = up.arms || Object.keys(ARMS), D = g === YODO ? demon || pick(DEMON.filter(d => own.includes(d.arm))) : null, id = D ? D.arm : arm || pick(own), G = GRADE[g], A = ARMS[id], w = { id, g, demon: D?.id, ko: D ? D.ko : `${PRE[g]} ${A.ko}`, say: D?.say, fx: D ? [...D.fx] : [], atk: Math.max(1, Math.round((10 * G.k * (1 + .07 * min) * (arm ? 1 : r(.92, 1.1)) + 2 * up.atk) * force(id))), as: haste(id) + 5 * up.as, far: up.far, opt: {} }; const keys = Object.keys(OPT); while (Object.keys(w.opt).length < G.opt) { const k = pick(keys), [, a, b] = OPT[k]; w.opt[k] ??= Math.round(r(a, b) * (1 + .5 * (D ? 4 : g))); } const L = Object.keys(FX); while (!D && w.fx.length < (G.fx || 0)) w.fx.push(...L.splice(Math.random() * L.length | 0, 1)); return w; }
 // 무기에 적는 효과들: [이름, 하는 일]. 요도는 제 효과가 맨 앞에 온다
 export const powers = w => [...(w.say ? [[w.ko, w.say]] : []), ...w.fx.map(k => FX[k])];
 export function draw(odds, up) { let x = Math.random() * odds.reduce((a, b) => a + b, 0), g = odds.findIndex(v => (x -= v) < 0); if (g < 0) g = 0; up.n = (up.n || 0) + 1; if (up.luck && up.n % LUCK[up.luck] === 0 && g < 3) g++; return g; }
