@@ -29,7 +29,7 @@ export const FORGE = [
   { id: 'as', ko: '무게 덜기', max: 10, cost: l => 50 + 45 * l, say: l => `공격 속도 +${5 * l}` },
   { id: 'far', ko: '날 늘이기', max: 8, cost: l => 60 + 60 * l, say: l => `공격 거리 +${l}` },
   { id: 'luck', ko: '좋은 쇠', max: 6, cost: l => 120 + 140 * l, say: l => l ? `무기 ${LUCK[l]}개마다 하나는 한 등급 높게` : '무기가 한 등급 높게 나온다' }];
-// 강화가 될 가망: 열 번 가운데 몇 번. 단계가 오를수록 줄고, 실패할 때마다 다음 가망이 하나 는다
+// 강화가 될 가망: 열 번 가운데 몇 번. 단계가 오를수록 줄고, 실패하면 한 단계 떨어지지만 다음 가망이 하나 는다
 export const chance = (u, l, miss = 0) => Math.min(10, 10 - Math.floor(l / u.max * 6) + miss);
 // 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초), step A 로 파고드는 거리
 export const AUTO = { pow: [14, 14, 18], draw: 22, rate: 1.05, rest: .45 }, LIGHT = { pow: [24, 24, 40], step: .45 };
