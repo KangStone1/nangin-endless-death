@@ -1,5 +1,5 @@
 // 무기 25종. 칼은 키트에 있는 날을 그대로 쓰고, 창·월도·편곤처럼 없던 것만 여기서 깎는다
-import * as THREE from 'three'; import { Build } from '../kit/room.js'; import { forge } from '../kit/ronin.js'; import * as BR from '../kit/brute.js'; import { BRUTE, HEAVY, bout } from '../kit/moves.js';
+import * as THREE from 'three'; import { Build } from '../kit/room.js'; import { forge } from '../kit/ronin.js'; import * as BR from '../kit/brute.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), at = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1));
 // 재질: 0 쇠, 1 날, 2 나무, 3 금, 4 먹쇠, 5 가죽, 6 붉은 천. 자루는 +z 로 뻗고 날은 +y 쪽
 const rod = (b, k, z0, z1, r0, r1 = r0) => b.add(new THREE.CylinderGeometry(r1, r0, z1 - z0, 7), k, at(0, 0, (z0 + z1) / 2, Math.PI / 2), false);
@@ -23,17 +23,8 @@ const SHAPE = {
   chainball: made(b => { shaft(b, .55, .9, 4); rod(b, 3, .84, .94, .046); return { len: 1.75, shaft: .94, chain: .62, ball(q) { q.add(new THREE.IcosahedronGeometry(.19, 1), 4, null, false); for (let i = 0; i < 18; i++) { const y = 1 - 2 * (i + .5) / 18, a = i * 2.4, r = Math.sqrt(1 - y * y), d = V(Math.cos(a) * r, y, Math.sin(a) * r); q.add(new THREE.ConeGeometry(.045, .14, 5), 1, new THREE.Matrix4().compose(d.clone().multiplyScalar(.23), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d), V(1, 1, 1)), false); } } }; }),
 };
 const bar = l => b => { rod(b, 2, -.04, l, .036); for (let z = -.05; z < l; z += l / 3.2) rod(b, 4, z, z + .06, .052); };
-// 갈래마다 평타 세 번과 강한 베기. hit 은 판정의 꼴: a 앞을 쓸어 낸다, l 곧게 꿰뚫는다, o 둘레를 모두 친다
-const P3 = { beats: [.56, 1.1], free: 1.84, end: 1.98 }, step3 = (a = .35) => [[.24, .4, a], [.72, .9, a], [1.3, 1.56, a * 1.3]];
-export const WAYS = {
-  sword: { hit: 'aaa', big: 'a', hold: 0 }, dual: { hit: 'aaa', big: 'a', hold: 0 },
-  great: { hit: 'aaa', big: 'a', hold: 1, combo: HEAVY.combo, cleave: BRUTE.cleave[0][1], dash: HEAVY.dash },
-  axe: { hit: 'aao', big: 'o', hold: 1, combo: BRUTE.combo[0][1], cleave: HEAVY.cleave, dash: HEAVY.dash },
-  spear: { hit: 'llo', big: 'l', hold: 2, gap: .42, combo: bout('찌르기', [['T', .2], ['T', .68], ['O', 1.24, 1.62, 1]], { ...P3, go: step3(.3) }), cleave: bout('꿰뚫기', [['T', .32, 1.1]], { hot: .3, free: .84, end: 1, go: [[.34, .52, 1]] }), dash: bout('돌진 찌르기', [['T', .3, 1.1]], { free: .8, end: .95, go: [[.04, .46, 2.9]] }) },
-  glaive: { hit: 'aao', big: 'o', hold: 2, gap: .36, combo: bout('후리기', [['R', .2], ['L', .68], ['O', 1.26, 1.66, 1]], { ...P3, go: step3() }), cleave: HEAVY.cleave, dash: HEAVY.dash },
-  staff: { hit: 'aal', big: 'o', hold: 2, gap: .36, combo: bout('봉술', [['R', .2], ['L', .68], ['T', 1.3]], { ...P3, go: step3() }), cleave: bout('돌려 치기', [['O', .3, .86, 2]], { hot: .25, free: .95, end: 1.1, go: [[.3, .8, .5]] }), dash: HEAVY.dash },
-  flail: { hit: 'aao', big: 'o', hold: 2, gap: .3, combo: bout('도리깨질', [['R', .2], ['L', .68], ['O', 1.26, 1.68, 1]], { ...P3, go: step3() }), cleave: bout('휘몰이', [['O', .28, .92, 2]], { hot: .25, free: 1, end: 1.14, go: [[.3, .85, .7]] }), dash: HEAVY.dash },
-};
+// 갈래. hold 는 싸우지 않을 때 드는 법(0 칼집, 1 어깨, 2 세워 짚기), gap 은 두 손 사이. 휘두르는 법은 style.js 에 무기마다 있다
+export const WAYS = { sword: { hold: 0 }, dual: { hold: 0 }, great: { hold: 1 }, axe: { hold: 1 }, spear: { hold: 2, gap: .42 }, glaive: { hold: 2, gap: .36 }, staff: { hold: 2, gap: .36 }, flail: { hold: 2, gap: .3 } };
 // reach 닿는 거리(m), k 공격력에 곱하는 무게, as 공격속도에 더하는 수(기본 200)
 const A = (ko, way, shape, reach, k, as, o = {}) => ({ ko, way, shape, reach, k, as, ...o });
 export const ARMS = {
@@ -45,5 +36,5 @@ export const ARMS = {
   spear: A('창', 'spear', SHAPE.spear, 3.1, 1, 4), pike: A('장창', 'spear', SHAPE.pike, 3.9, 1.12, -18), trident: A('당파', 'spear', SHAPE.trident, 3.05, 1.2, -14),
   glaive: A('월도', 'glaive', SHAPE.glaive, 3, 1.24, -24), halberd: A('방천극', 'glaive', SHAPE.halberd, 3.05, 1.42, -38), scythe: A('큰낫', 'glaive', SHAPE.scythe, 2.9, 1.3, -26),
   staff: A('육척봉', 'staff', SHAPE.staff, 2.6, .84, 34), club: A('가시몽둥이', 'axe', SHAPE.club, 2.4, 1.52, -40),
-  flail: A('편곤', 'flail', SHAPE.flail, 2.75, 1.08, -4), longflail: A('긴 편곤', 'flail', SHAPE.longflail, 3.75, 1.28, -22), chainball: A('사슬철추', 'flail', SHAPE.chainball, 2.9, 1.58, -44),
+  flail: A('도리깨', 'flail', SHAPE.flail, 2.75, 1.08, -4), longflail: A('편곤', 'flail', SHAPE.longflail, 3.75, 1.28, -22), chainball: A('사슬철추', 'flail', SHAPE.chainball, 2.9, 1.58, -44),
 };

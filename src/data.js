@@ -4,7 +4,7 @@ export const START = 'katana', HP = 100, MOVE = 3.9, SWING = 1.5;
 // 무기 등급. 마지막 요도는 아래 DEMON 에 적힌 것만 나온다. glow 는 칼자국 색
 export const GRADE = [{ ko: '일반', col: '#c5c8cc', k: 1, opt: 0, glow: 0 }, { ko: '고급', col: '#46c05a', k: 1.3, opt: 1, glow: 11 }, { ko: '희귀', col: '#3f8cff', k: 1.7, opt: 1, glow: 22 }, { ko: '영웅', col: '#a864ff', k: 2.3, opt: 2, glow: 33 }, { ko: '요도', col: '#ff4a36', k: 3.6, opt: 2, glow: 36 }];
 // 떨어질 확률: 적 하나마다, 그리고 떨어졌을 때의 등급 무게
-export const DROP = { foe: .014, big: .09, odds: [56, 29, 11, 3, 1], boss: [0, 0, 62, 30, 8], elite: [0, 40, 42, 16, 2] };
+export const DROP = { foe: .01, big: .08, odds: [56, 29, 11, 3, 1], boss: [0, 0, 62, 30, 8], elite: [0, 40, 42, 16, 2] };
 // 떨어지는 무기를 해금하는 값. 0 은 처음부터 떨어진다. 요도는 그 무기를 해금해야 나온다
 export const ARM_COST = { katana: 0, hwando: 0, long: 0, hatchet: 0, spear: 0, staff: 0, flail: 0, dagger: 150, tachi: 150, twin: 250, club: 250, axe: 300, trident: 300, glaive: 400, pike: 400, great: 500, longflail: 500, fiend: 600, blood: 700, scythe: 800, double: 800, ghost: 900, halberd: 1000, horse: 1200, chainball: 1400 };
 export const FREE = Object.keys(ARM_COST).filter(k => !ARM_COST[k]);
@@ -42,20 +42,17 @@ export const MEET = { into: .28, hold: 1.15, out: .4, slow: .1, zoom: 1.5, near:
 export const BACK = 2, FUSE = 2;
 // 땅 어딘가에 생기는 주먹밥과 자석: every 초마다 하나, near~far 떨어진 곳에. heal 주먹밥이 채우는 체력. 지도는 view 미터까지 보인다
 export const AID = { first: 30, every: 40, near: 9, far: 16, max: 4, heal: 30 }, MAP = { view: 22 };
-// 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초), step A 로 파고드는 거리
-export const AUTO = { pow: [14, 14, 18], draw: 22, rate: 1.05, rest: .45 }, LIGHT = { pow: [24, 24, 40], step: .45 };
-// 해금하는 스킬. cd 는 다시 쓰기까지(초)
-export const SKILL = [
-  { id: 'iai', ko: '발도일섬', cost: 0, cd: 6, say: '칼을 거두었다가 앞을 크게 벤다' }, { id: 'flash', ko: '섬광', cost: 120, cd: 5, say: '빛처럼 꿰뚫고 지나간다' }, { id: 'gale', ko: '혈풍', cost: 200, cd: 8, say: '둘레의 적을 빨아들이며 벤다' },
-  { id: 'sever', ko: '일도양단', cost: 300, cd: 8, say: '앞으로 길게 갈라 버린다' }, { id: 'wraith', ko: '원혼', cost: 420, cd: 10, say: '원혼 열둘이 적을 쫓아가 문다' }, { id: 'petal', ko: '낙화', cost: 560, cd: 9, say: '여섯 번 흩날리듯 벤다' },
-  { id: 'cage', ko: '검의 감옥', cost: 720, cd: 11, say: '가까운 무리를 가두고 꿰뚫는다' }, { id: 'rain', ko: '만검', cost: 950, cd: 14, say: '하늘에서 칼 서른 자루가 쏟아진다' }, { id: 'moon', ko: '피의 달', cost: 1300, cd: 18, say: '붉은 달이 떨어진다' }, { id: 'rift', ko: '천하일섬', cost: 1800, cd: 22, say: '세상이 한 줄로 갈라진다' }];
+// 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초)
+export const AUTO = { pow: [14, 14, 18], draw: 22, rate: 1.05, rest: .45 }, LIGHT = { pow: [24, 24, 40] };
+// 예전의 공용 스킬: 이름과 값. 그림 차례이기도 하고, 예전 기록의 노잣돈을 돌려줄 때 쓴다
+export const OLD = { iai: 0, flash: 120, gale: 200, sever: 300, wraith: 420, petal: 560, cage: 720, rain: 950, moon: 1300, rift: 1800 };
+// 스킬이 하는 일
+export const SAY = { iai: '칼을 거두었다가 앞을 크게 벤다', flash: '빛처럼 꿰뚫고 지나간다', sever: '앞으로 길게 갈라 버린다', petal: '여섯 번 흩날리듯 벤다', cage: '가까운 무리를 가두고 꿰뚫는다', moon: '붉은 달이 떨어진다', dance: '잔상과 함께 쉬지 않고 벤다',
+  cut: '앞을 크게 휘두른다', flurry: '쉬지 않고 몰아친다', rage: '일곱 초 동안 모든 손이 빨라진다', thrust: '빠르게 여러 번 찌른다', spin: '빙글빙글 돌며 벤다', pull: '둘레의 적을 끌어모아 벤다', dash: '꿰뚫으며 달려 나간다', fan: '칼바람을 날린다', crack: '앞으로 길게 땅을 가른다', burst: '땅을 내리쳐 터뜨린다', gore: '피를 터뜨린다', quake: '앞으로 줄지어 땅이 솟는다', quakes: '둘레의 땅이 모두 솟는다', ring: '떨림이 둥글게 퍼진다', souls: '혼이 적을 쫓아가 문다', cross: '열십자로 벤다', knives: '비수를 던진다', hurl: '무기를 던졌다가 돌려받는다', hunt: '적에서 적으로 옮겨 다니며 벤다', ghosts: '잔상이 둘레를 벤다', blades: '칼이 둥글게 꽂힌다', rift: '앞의 땅이 통째로 갈라진다', lances: '끝까지 닿는 찌르기', bolts: '벼락이 떨어진다', storm: '벼락이 쏟아진다', rain: '하늘에서 창이 쏟아진다', dragon: '푸른 용이 적을 쫓아다닌다', sweep: '길게 늘어난 봉이 한 바퀴 쓴다', stomp: '적이 선 자리마다 내리친다', gust: '회오리가 적을 휩쓴다', meteor: '하늘에서 쇳덩이가 떨어진다' };
 // 스킬 강화: 한 단계마다 그 스킬을 쓸 때의 공격력이 오르고, 5와 10단계에서 1초 빨리 돌아온다
 export const ART = { max: 10, atk: l => 3 * l, cd: (s, l) => s.cd - (l >= 5) - (l >= 10), cost: (s, l) => 40 + Math.round(s.cost / 100) * 10 + 35 * l };
-// 커맨드는 처음부터 모두 나간다
-// 싸움 화면의 커맨드 칸: 앞서 누른 차례마다 이어서 나갈 것. [더 누를 차례, 기술]
-export const ROAD = { '': [['AB', 'whirl'], ['AAB', 'shadow'], ['BB', 'wave']], go: [['B', 'dash'], ['AB', 'whirl'], ['AAB', 'shadow']], A: [['B', 'whirl'], ['AB', 'shadow'], ['AAB', 'dance']], AA: [['B', 'shadow'], ['AB', 'dance']], AAA: [['B', 'dance']], B: [['A', 'twin'], ['B', 'wave']], R: [['A', 'slip'], ['B', 'fall']] };
-export const MOVE_KO = { whirl: '회오리 베기', shadow: '잔영참', dance: '귀검난무', twin: '제비 베기', wave: '초승달', dash: '돌진 베기', slip: '구름 베기', fall: '낙월' };
-export const COMMAND = [['A B', '회오리 베기'], ['A A B', '잔영참'], ['A A A B', '귀검난무'], ['B A', '제비 베기'], ['B B', '초승달'], ['이동 + B', '돌진 베기'], ['구르기 A', '구름 베기'], ['구르기 B', '낙월']];
+// 바닥에 놓인 무기: life 등급마다 머무는 때(초), max 한꺼번에 놓이는 수(요도는 빼고), old 버린 것이 머무는 때, tall 가장 큰 키(도트)
+export const LIE = { life: [14, 20, 40, 60, 180], max: 4, old: 5, tall: 40 };
 // 유물. icon 은 img/relics.png 의 칸
 export const RELIC = [
   { id: 'atk', icon: 0, ko: '귀신 잡는 칼', max: 8, say: '공격력 +3' }, { id: 'as', icon: 10, ko: '바람 부채', max: 6, say: '공격 속도 +16' }, { id: 'far', icon: 8, ko: '긴 손', max: 5, say: '공격 거리 +2' }, { id: 'mv', icon: 11, ko: '마른 짚신', max: 5, say: '이동 속도 +12' },
