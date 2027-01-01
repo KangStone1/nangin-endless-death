@@ -20,6 +20,12 @@ export const QUEST = {
     { ko: '전설을 보다', say: '전설은 저도 한 번밖에 못 봤어요.', goal: '합성으로 전설 만들기', to: 1, add: 1, get: did('legend'), pay: 300 },
     { ko: '유물 장부', say: '장부에 빈칸이 많아요. 채워 주실래요?', goal: '도감에 유물 20가지 채우기', to: 20, get: s => new Set(s.rel).size, pay: 400 },
     { ko: '끝을 넘은 것', say: '스승님도 평생 못 만든 게 있대요.', goal: '합성으로 초월 만들기', to: 1, add: 1, get: did('beyond'), pay: 1000 }],
+  digger: [
+    { ko: '깨진 조각', say: '센 놈들이 옛 물건을 지니고 있네. 조각이라도 좋아.', goal: '유물 조각 3개 줍기', to: 3, add: 1, get: did('shard'), pay: 150 },
+    { ko: '다시 붙이기', say: '자네 손으로 하나 살려 보겠나.', goal: '유물 복원하기', to: 1, get: s => sum(s.dug), pay: 200 },
+    { ko: '늘 지니던 것', say: '복원한 걸 품고 싸워 보게. 옛사람처럼.', goal: '복원한 유물을 지니고 3판 하기', to: 3, add: 1, get: did('carry'), pay: 300 },
+    { ko: '온전한 하나', say: '금 하나 없이 온전한 걸 보고 싶네.', goal: '유물 하나를 3단계까지 복원하기', to: 3, get: s => most(s.dug), pay: 600 },
+    { ko: '천 년의 상자', say: '다섯이면 박물관을 열 수 있지.', goal: '유물 5가지 복원하기', to: 5, get: s => Object.keys(s.dug).length, pay: 1000 }],
   keeper: [
     { ko: '빈 책장', say: '쓸 것이 없어 먹이 말랐습니다.', goal: '도감 15칸 채우기', to: 15, get: s => total(s)[0], pay: 100 },
     { ko: '닫힌 방', say: '저 동굴의 다음 방에는 무엇이 있습니까.', goal: '방 3개 열기', to: 3, get: s => ROOMS.filter((_, i) => opened(s, i)).length, pay: 200 },

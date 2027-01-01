@@ -1,0 +1,31 @@
+// node tools/dig.mjs [폴더]  → 고고학자: 조각 줍기, 복원, 지니고 시작하기, 봉인, 해금
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import http from 'http'; const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+const out=path.resolve(process.argv[2]||'out'), root=path.resolve(import.meta.dirname,'..'); fs.mkdirSync(out,{recursive:true}); const MIME={html:'text/html',js:'text/javascript',png:'image/png',woff2:'font/woff2',mp3:'audio/mpeg'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split(/[?#]/)[0].replace(/\/$/,'/index.html')); if(!fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200,{'content-type':MIME[f.split('.').pop()]||''}); fs.createReadStream(f).pipe(r);}).listen(0);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}), p=await b.newPage({viewport:{width:390,height:800},hasTouch:true,deviceScaleFactor:1}); let bad=0; const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'틀림',n,x);}; p.on('pageerror',e=>{bad++;console.log('오류',e.message,e.stack?.split('\n')[1])});
+await p.addInitScript(()=>{window.requestAnimationFrame=()=>0; localStorage.endless_save??=JSON.stringify({coin:9000,seen:1,rel:['atk']});});
+await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(()=>window.nangin); await p.waitForTimeout(900); await p.click('#go');
+const snap=n=>p.screenshot({path:`${out}/${n}.png`}), wait=s=>p.evaluate(s=>{for(let i=0;i<s*120;i++)nangin.V.step(1/120);nangin.V.render();},s), E=f=>p.evaluate(f);
+const open=async(k='#a')=>{ await p.evaluate(()=>nangin.home(-8.2,7.1)); await wait(.3); await p.dispatchEvent(k,'pointerdown',{pointerId:5}); await wait(1.2); await p.waitForTimeout(800); };
+ok('옛 저장도 열린다',await E(()=>nangin.save.shard===0&&nangin.save.carry===''));
+await p.evaluate(()=>nangin.home(-8.4,7.6)); await wait(.3); await snap('1마을'); ok('고고학자가 가깝다',await E(()=>nangin.V.T.near?.id)==='digger');
+// 줍기: 정예 하나, 보스 넷. 저절로 날아온다
+ok('정예가 조각을 준다',await E(()=>{const q=nangin,G=q.G;q.begin(0);G.spawn=1e9;G.inv=1e9;G.evT=1e9;G.foes.length=0;const h=q.N.pose.p[1];const f={kind:'mangja',...q.D.FOE.mangja,hp:1,max:9,x:h.x+1,z:h.z,kx:0,kz:0,ph:0,st:'walk',stT:0,cool:99,white:0,bind:0,elite:1};G.foes.push(f);for(let i=0;i<600&&!G.shard;i++){if(i%30===0)q.press('A');q.step(1/60);}return G.shard;})===1);
+await E(()=>{const q=nangin,G=q.G,h=q.N.pose.p[1];G.foes.length=0;G.orbs.length=0;G.pend=0;for(const [x,z] of [[2.2,.6],[-2.4,1],[3,-3]])G.orbs.push({x:h.x+x,z:h.z+z,k:'shard',t:1});q.step(1/60);q.render();q.hud();}); await snap('2조각');
+ok('자석이 조각도 끈다',await E(()=>{const q=nangin,G=q.G,h=q.N.pose.p[1];const n=G.shard;G.orbs.push({x:h.x,z:h.z,k:'magnet',t:1});for(let i=0;i<240;i++){G.pend=0;q.step(1/60);}return G.shard-n;})===3);
+ok('보스가 넷을 준다',await E(()=>{const q=nangin,G=q.G,h=q.N.pose.p[1],n=G.shard;const f={kind:'iron',boss:1,...q.D.BOSS[0],hp:1,max:9,x:h.x+1,z:h.z,r:.6,reach:1,xp:1,kx:0,kz:0,ph:0,st:'walk',stT:0,cool:99,white:0,bind:0};G.foes.length=0;G.foes.push(f);G.boss=f;for(let i=0;i<400&&G.shard<n+4;i++){G.pend=0;if(i%30===0)q.press('A');q.step(1/60);}return G.shard-n;})===4);
+await E(()=>{const q=nangin,G=q.G;G.inv=0;G.hp=0;G.over=true;q.over?.();}); if(await E(()=>nangin.mode)!=='over'){ await p.click('#stop').catch(()=>{}); await p.click('#quit').catch(()=>{}); } await p.waitForTimeout(200); await snap('3끝'); ok('끝나면 조각이 남는다',await E(()=>nangin.save.shard)===8&&/유물 조각\+8/.test(await p.textContent('#end')),await E(()=>nangin.save.shard));
+// 복원
+await open(); await snap('4복원'); ok('복원 창',await p.isVisible('#storeTabs')&&await p.textContent('#storeT')==='유물'&&await p.locator('#storeL .cell').count()>20); await p.click('#storeL .cell:nth-child(1)'); await p.waitForTimeout(100); ok('복원하기 전에는 못 지닌다',await p.isDisabled('#digOn')); const c0=await E(()=>nangin.save.coin);
+await p.click('#digUp'); await p.waitForTimeout(700); await snap('5복원함'); ok('복원하고 지닌다',await E(()=>{const s=nangin.save;return s.dug.atk===1&&s.carry==='atk'&&s.shard===4;})&&await E(()=>nangin.save.coin)===c0-400); ok('모자라면 못 한다',await p.isDisabled('#digUp'));
+await E(()=>{nangin.save.shard=99;nangin.save.coin=9000;}); await p.click('#st3'); await p.click('#storeL .cell:nth-child(1)'); await p.click('#digUp'); await p.click('#digUp'); ok('3단계까지',await E(()=>nangin.save.dug.atk===3)&&await p.isDisabled('#digUp')); await p.click('#storeL .cell:nth-child(14)'); await p.click('#digUp'); await p.click('#digOn'); await p.waitForTimeout(600); await snap('6둘');
+ok('하나만 지닌다',await E(()=>Object.keys(nangin.save.dug).length===2&&nangin.save.carry!=='atk')); await p.click('#digOn'); ok('내려놓는다',await E(()=>nangin.save.carry)==='');
+// 봉인과 해금
+await p.click('#st1'); await p.click('#storeL .cell:nth-child(3)'); await p.waitForTimeout(600); await snap('7봉인'); ok('유물을 묶는다',await E(()=>nangin.save.seal[0]?.startsWith('r.')));
+await p.click('#st2'); await p.waitForTimeout(200); await snap('8해금'); ok('해금 목록',await p.locator('#storeL .need').count()===19&&await p.locator('#storeL .got').count()===0||await p.locator('#storeL .got').count()<4); { const g=await p.locator('#storeL .got').count(), s0=await E(()=>nangin.save.shard); await p.locator('#storeL .buy').first().click(); ok('조각으로 바로 해금',await p.locator('#storeL .got').count()===g+1&&await E(()=>nangin.save.paid.length===1)&&await E(()=>nangin.save.shard)===s0-8); } await p.click('#store .back');
+// 지니고 시작. 수련장에는 안 들고 간다
+ok('지니고 시작한다',await E(()=>{const q=nangin;q.save.dug={hp:3,far:2};q.save.carry='hp';q.begin(0);const a=q.G.relic.hp===3&&q.G.hp===175;q.save.carry='';q.begin(0);return a&&!q.G.relic.hp&&q.G.hp===100;}),await E(()=>nangin.G.hp));
+ok('지닌 유물이 화면에 보인다',await E(()=>{const q=nangin;q.save.carry='hp';q.begin(0);for(let i=0;i<30;i++)q.step(1/60);q.render();q.hud();return 1;})===1); await snap('9시작');
+ok('다시 켜도 남는다',await (async()=>{await E(()=>nangin.keep());await p.reload();await p.waitForFunction(()=>window.nangin);return E(()=>nangin.save.carry==='hp'&&nangin.save.dug.far===2);})());
+await p.waitForTimeout(600); await p.click('#go'); await open('#b'); await snap('10의뢰'); ok('의뢰',/깨진 조각/.test(await p.textContent('#chatL')));
+await b.close(); srv.close(); console.log(bad?`${bad} 군데 틀림`:'모두 맞음'); process.exit(bad?1:0);

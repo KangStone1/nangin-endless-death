@@ -67,9 +67,10 @@ const SMOKE = [['#f6f4ec', '#c5c8cc', '#878b99'], ['#c5c8cc', '#878b99', '#5a5d6
 export function night(W, H, deep = 1) { const c = canvas(W, H), g = c.getContext('2d'), I = g.createImageData(W, H), D = I.data, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot((x - W / 2) / (W * .62), (y - H / 2) / (H * .6)), v = Math.max(0, d - .5) * 1.5 * deep, q = Math.min(4, Math.floor(v * 4 + B[(y & 3) * 4 + (x & 3)] / 16)) / 4; const i = (y * W + x) * 4; D[i] = 5; D[i + 1] = 6; D[i + 2] = 13; D[i + 3] = q * 205; } g.putImageData(I, 0, 0); return c; }
 
 // 땅에 놓인 것: 글자 하나가 점 하나. 주먹밥(체력), 자석
-const DOT = { k: '#0a0b12', w: '#f6f4ec', s: '#c5c8cc', g: '#878b99', r: '#ff4a36', R: '#8a2428', p: '#ffab7a', e: '#1f3a2c', E: '#2f5a40' };
+const DOT = { k: '#0a0b12', w: '#f6f4ec', s: '#c5c8cc', g: '#878b99', r: '#ff4a36', R: '#8a2428', p: '#ffab7a', e: '#1f3a2c', E: '#2f5a40', b: '#58a8d4', B: '#2a5a9a' };
 const THING = {
   food: ['.....kkk.....', '....kwwwk....', '...kwwwwsk...', '..kwwwwwssk..', '..kwwwwwwsk..', '.kwwkeeekwsk.', '.kwwkEeekwsk.', 'kwwwkEeekwwsk', 'kswwkEeekwssk', '.kkkkkkkkkkk.'],
+  shard: ['....kkkk....', '..kkwwwsk...', '.kwwbbbwsk..', '.kwbBBBbwsk.', 'kwwbBwwbBwsk', 'kwsbBwwbBwgk', '.kgwbBBbwsgk', '.kggwbbwsggk', '..kkgwwsgkk.', '....kkgsk...', '......kk....'],
   magnet: ['.kkkk...kkkk.', 'kwwwsk.kwwwsk', 'kwssgk.kwssgk', 'kkkkkk.kkkkkk', 'kprrRk.kprrRk', 'kprrRk.kprrRk', 'kprrRkkkprrRk', 'kprrrrrrrrrRk', '.kprrrrrrrRk.', '..kRRRRRRRk..', '...kkkkkkk...'] };
 export const thing = n => keep('thing' + n, () => { const L = THING[n], c = canvas(L[0].length, L.length), g = c.getContext('2d'); L.forEach((r, y) => [...r].forEach((q, x) => { if (DOT[q]) { g.fillStyle = DOT[q]; g.fillRect(x, y, 1, 1); } })); return c; });
 // 화면을 둥글게 여닫는다. r 은 남은 구멍의 반지름, 테두리는 한 줄 걸러 물린다

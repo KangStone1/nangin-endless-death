@@ -128,6 +128,10 @@ export const RELIC = [
 export const SELF = { ko: '무아', need: 3, wait: .9, call: 2.4, calm: 5 };
 // 창고의 봉인: 봉인한 무기와 유물은 나오지 않는다. free 처음 칸, max 가장 많은 칸, 값은 칸마다 오른다. arms, rel 만큼은 남겨야 한다
 export const SEAL = { free: 3, max: 20, arms: 5, rel: 8, cost: n => 100 + 50 * (n - 3) };
+// 유물 조각과 고고학자. elite, boss 는 쓰러뜨리면 나오는 수(boss 는 깊은 방 둘마다 +1), foe 는 여느 적이 떨어뜨릴 확률
+// piece, coin 은 1, 2, 3단계로 복원하는 값. 복원한 단계만큼 지니고 판을 시작한다. free 는 조건 없이 바로 해금하는 값
+export const DIG = { elite: 1, boss: 4, foe: .0008, max: 3, piece: [4, 8, 16], coin: [400, 1200, 3000], free: [8, 1000] };
+export const digTop = r => Math.min(DIG.max, r.max);
 // 레벨이 오르면 빛이 번쩍이고 이만큼 뒤에 유물 창이 뜬다(초)
 export const RISE = 1;
 // 구르기를 다시 할 수 있을 때까지(초)
