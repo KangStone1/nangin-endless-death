@@ -20,14 +20,17 @@ export const DEMON = [
   { id: 'chalna', ko: '찰나', arm: 'hwando', fx: ['frost', 'flow'], say: '세 번째 베기마다 시간이 2초 멈춘다' },
   { id: 'gwancheon', ko: '관천', arm: 'pike', fx: ['exec', 'crit'], say: '찌르기가 화면 끝까지 꿰뚫는다' },
   { id: 'hwangcheon', ko: '황천', arm: 'scythe', fx: ['guard', 'quake'], say: '적을 끌어모으고, 벨 때마다 체력이 찬다' }];
-// 무기의 무게. 쥔 무기의 무게가 공격력, 공격 속도, 이동 속도를 정한다. 카타나(3)가 기준이다
-export const KG = { dagger: 1, katana: 3, hwando: 3, staff: 3, hatchet: 3, tachi: 4, fiend: 4, twin: 4, spear: 4, flail: 4, long: 5, blood: 5, trident: 5, pike: 6, ghost: 6, scythe: 6, longflail: 6, glaive: 7, club: 8, axe: 8, halberd: 8, great: 9, double: 9, chainball: 9, horse: 10 };
-// 1 무거울 때마다 피해 dmg 배가 오르고, 공격 속도 as 와 이동 속도 mv 배가 준다
-export const HEFT = { dmg: .04, as: 3, mv: .025 }, tread = id => 1 - HEFT.mv * (KG[id] - 3);
+// 무기의 무게(kg). 쥔 무기의 무게가 공격력, 공격 속도, 이동 속도를 정한다. 카타나가 기준이다
+export const KG = { dagger: .4, hatchet: .9, hwando: 1.1, katana: 1.2, staff: 1.3, tachi: 1.5, fiend: 1.6, spear: 1.8, twin: 1.8, flail: 1.9, blood: 2.3, trident: 2.4, long: 2.5, ghost: 2.7, scythe: 2.8, pike: 2.8, longflail: 2.9, glaive: 3.4, club: 4.2, halberd: 4.4, axe: 4.8, double: 5.5, great: 6.2, chainball: 6.8, horse: 8.7 };
+// kg 을 손에 느껴지는 무게 1~10 으로 바꾼다. 무거운 쪽은 완만해서 참마검도 쓸 만하다
+const FEEL = [[.4, 1], [1.2, 3], [1.9, 4], [2.5, 5], [2.9, 6], [3.4, 7], [4.6, 8], [6.2, 9], [8.7, 10]];
+export const heft = id => { const k = KG[id], i = Math.max(1, FEEL.findIndex(f => f[0] >= k)), [a, x] = FEEL[i - 1], [b, y] = FEEL[i]; return x + (y - x) * (k - a) / (b - a); };
+// 느껴지는 무게가 1 늘 때마다 피해 dmg 배가 오르고, 공격 속도 as 와 이동 속도 mv 배가 준다
+export const HEFT = { dmg: .04, as: 3, mv: .025 }, tread = id => 1 - HEFT.mv * (heft(id) - 3);
 // 무거울수록 세게 밀어내고 숨을 오래 고른다
-export const push = id => .7 + .06 * KG[id], rest = id => .75 + .05 * KG[id];
+export const push = id => .7 + .06 * heft(id), rest = id => .75 + .05 * heft(id);
 // 무게까지 넣은 무기의 바탕 공격력과 공격 속도
-export const force = id => ARMS[id].k * (1 + HEFT.dmg * (KG[id] - 3)), haste = id => ARMS[id].as - HEFT.as * (KG[id] - 3);
+export const force = id => ARMS[id].k * (1 + HEFT.dmg * (heft(id) - 3)), haste = id => Math.round(ARMS[id].as - HEFT.as * (heft(id) - 3));
 // 무기에 붙는 능력치: 이름과 [최소, 최대]. 등급이 오를수록 커진다
 export const OPT = { atk: ['공격력', 2, 4], as: ['공격 속도', 10, 20], far: ['공격 거리', 2, 4], mv: ['이동 속도', 6, 12], art: ['기술 피해', 6, 12], kill: ['처치 10번마다 체력', 1, 3], def: ['방어력', 1, 2] };
 // 합쳐진 무기: 두 무기의 특수 효과를 물려받고 그 등급의 것을 하나 더 얻는다. 전설 하나, 신화 둘, 초월 셋
@@ -141,10 +144,12 @@ export const ORDER = Object.keys(FOE).sort((a, b) => FOE[a].from - FOE[b].from),
 export const RARE = .3, CROWD = { hop: 9, swarm: 12, burst: 9, shoot: 5, shell: 3, dig: 5, split: 7, warp: 5, charge: 4, chant: 2 };
 export const NAME = { mangja: '망자', runner: '달음귀', spear: '죽창귀', fox: '여우귀', straw: '허수아비귀', water: '물귀신', bone: '백골', fire: '불귀신', ogre: '도깨비', tengu: '까마귀 텐구', frost: '빙귀', reaper: '저승사자', hare: '산토끼귀', bee: '벌탈', mush: '버섯귀', lotus: '연잎귀', crab: '게딱지귀', coon: '너구리귀', jar: '장독귀', bride: '동백 각시', deer: '사슴탈', sun: '해바라기귀', monk: '눈 승려' };
 export const BOSS = [{ id: 'iron', ko: '무쇠 장수', hp: 900, v: 2, dmg: 20 }, { id: 'tiger', ko: '산군', hp: 1300, v: 2.9, dmg: 24 }, { id: 'raksha', ko: '나찰', hp: 1800, v: 2.5, dmg: 28 }, { id: 'yama', ko: '염라', hp: 2100, v: 2.2, dmg: 34 }];
-// 보스와 정예의 체력 배
-export const STOUT = { boss: 10, elite: 2.2 };
+// 보스와 중간보스의 체력. 권장 강화(edge, 날 세우기 단계)의 낭인이 want 초쯤에 잡는 만큼이다. 셀수록 덜 박히고 약할수록 더 박혀서(soft) 운이 좋든 나쁘든 시간이 모인다
+// 최종보스는 날 세우기가 권장보다 낮으면 칼이 튕긴다. 하나도 안 했으면 blunt 배만 박힌다
+export const STOUT = { boss: 160000, want: 85, mid: 62, soft: .6, blunt: .3, edge: [6, 10, 13, 16, 19, 22, 26] };
+export const brawn = l => (1 + .12 * l) * (1 + .02 * l) / 1.93;
 // 정예: 무리를 이끌고 나온다. hp 는 그대로 쓰는 값, n 은 몇 마리, pack 은 데려오는 수
-export const ELITE = [{ at: 180, kind: 'straw', ko: '허수아비 대장', hp: 1300, v: 1.6, dmg: 20, n: 1, pack: 14 }, { at: 360, kind: 'ogre', ko: '도깨비 대장', hp: 3600, v: 1.9, dmg: 28, n: 1, pack: 20 }, { at: 480, kind: 'ogre', ko: '도깨비 형제', hp: 3000, v: 2.1, dmg: 30, n: 2, pack: 22 }];
+export const ELITE = [{ at: 180, kind: 'straw', ko: '허수아비 대장', hp: 21500, v: 1.6, dmg: 20, n: 1, pack: 14 }, { at: 360, kind: 'ogre', ko: '도깨비 대장', hp: 33500, v: 1.9, dmg: 28, n: 1, pack: 20 }, { at: 480, kind: 'ogre', ko: '도깨비 형제', hp: 27000, v: 2.1, dmg: 30, n: 2, pack: 22 }];
 // 한 판의 끝: boss 초에 보스가 나온다. 쓰러뜨리면 클리어이고 그때부터, 못 쓰러뜨려도 flood 초부터 적이 쏟아진다. warn 초 전에 알린다
 // 쏟아지는 적은 버틸수록 많아지고 질겨진다. [처음, 1초마다 더하는 값, 끝]: every 나오는 사이(초), crowd 한꺼번에 있는 수, tough 체력 배, v 빠르기 배
 // grow 1초마다 불어나는 피해 [못 쓰러뜨렸을 때, 클리어 뒤], more 이만큼마다 한 번에 몰려온다, pay 클리어 노잣돈
