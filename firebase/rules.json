@@ -2,14 +2,22 @@
   "rules": {
     "endless": {
       "save": {
-        "$u": {
-          ".read": "auth != null && auth.uid === $u",
-          ".write": "auth != null && auth.uid === $u",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
           ".validate": "newData.hasChildren(['id', 'at', 'save'])",
-          "id": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{4,16}$/)" },
-          "at": { ".validate": "newData.isNumber() && newData.val() <= now + 600000" },
-          "save": { ".validate": "newData.isString() && newData.val().length < 20000" },
-          "$other": { ".validate": false }
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{4,16}$/) && auth.token.email === newData.val() + '@id.nangin.invalid'"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 600000"
+          },
+          "save": {
+            ".validate": "newData.isString() && newData.val().length < 20000"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

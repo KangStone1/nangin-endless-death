@@ -1,6 +1,6 @@
 // 낭인: 끝없는 죽음. 화면과 조작, 저장
 import { PixelRenderer } from '../kit/render.js'; import { Hero } from './hero.js'; import { ARMS } from './arms.js'; import * as D from './data.js'; import * as A from './art.js'; import * as S from './sfx.js'; import { icons, test, G, inp, press, setup, resize, start, step, render, field, roll, skill, take, offers, gain, item, wield, atk, speed, reach, full, stat } from './game.js';
-import { net, READY, recall, sign, leave, sync, push } from './net.js'; import * as LD from './land.js'; import * as V from './town.js';
+import { net, READY, recall, sign, leave, sync, push } from './net.js'; import * as LD from './land.js'; import * as TI from './title.js'; import * as V from './town.js';
 const $ = s => document.querySelector(s), el = (t, c, h = '') => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = h; return e; }, KEY = 'endless_save';
 const base = { coin: 0, forge: { atk: 0, as: 0, far: 0, luck: 0 }, own: ['iai'], slots: ['iai', null, null], lv: {}, miss: {}, met: [], arms: D.FREE, best: 0, seen: 0 }; const save = {};
 // 로그인하면 그 계정의 기록, 아니면 이 기기의 기록
@@ -15,7 +15,7 @@ const SPIN = {}, url = {}; function shoot(id) { const a = ARMS[id], f = a.shape(
   L.forEach((m, i) => { m.geometry = kg[i]; m.matrix.copy(km[i]); }); ch.forEach((m, i) => m.visible = vis[i]); R.size(was[0], was[1]); [, , R.px, R.yaw, R.pitch] = was; }
 
 let dot = 1, pane = 1; const iris = $('#iris');
-function size() { const d = devicePixelRatio || 1, w = innerWidth, h = innerHeight, k = Math.max(1, Math.round(Math.min(w, h * .62) * d / 232)); W = Math.ceil(w * d / k); H = Math.ceil(h * d / k); view.width = W; view.height = H; view.style.width = W * k / d + 'px'; view.style.height = H * k / d + 'px'; dot = k; pane = k / d; iris.width = W; iris.height = H; iris.style.width = view.style.width; iris.style.height = view.style.height; iris.getContext('2d').drawImage(A.night(W, H, 1.5), 0, 0); g.imageSmoothingEnabled = false; resize(W, H); V.size(W, H); }
+function size() { const d = devicePixelRatio || 1, w = innerWidth, h = innerHeight, k = Math.max(1, Math.round(Math.min(w, h * .62) * d / 232)); W = Math.ceil(w * d / k); H = Math.ceil(h * d / k); view.width = W; view.height = H; view.style.width = W * k / d + 'px'; view.style.height = H * k / d + 'px'; dot = k; pane = k / d; iris.width = W; iris.height = H; iris.style.width = view.style.width; iris.style.height = view.style.height; iris.getContext('2d').drawImage(A.night(W, H, 1.5), 0, 0); g.imageSmoothingEnabled = false; resize(W, H); V.size(W, H); TI.size(W, H); }
 // 처음 보는 무기: 그림판을 통째로 키워 무기 쪽으로 다가가고 가장자리를 어둡게 한다. 다 다가갔을 때 점 하나가 화면 점에 딱 맞게 배율을 고른다
 let seen = false; function focus() { const L = mode !== 'town' && mode !== 'talk' && G.on ? G.look : null; if (!L || L.x === undefined) { if (seen) { seen = false; view.style.transform = ''; iris.style.opacity = 0; } return; } seen = true; const k = L.k, s = 1 + (Math.round(dot * D.MEET.zoom) / dot - 1) * k, go = (p, mid, size) => Math.round(Math.max(size * (1 - s), Math.min(0, p + (mid - p) * .8 * k - p * s)) * dot) / dot * pane; view.style.transform = `translate(${go(L.x, W / 2, W)}px,${go(L.y, H * .44, H)}px) scale(${s})`; iris.style.opacity = k; }
 const ic = (k, i) => `<i class="ic ${k}" style="background-position:${-48 * i}px 0"></i>`, sk = id => ic('s', D.SKILL.findIndex(s => s.id === id)), pic = id => { if (todo.includes(id)) shoot(todo.splice(todo.indexOf(id), 1)[0]); return `<div class="slot"><img src="${url[id] || ''}" alt=""></div>`; };
@@ -25,9 +25,9 @@ const show = id => { for (const s of document.querySelectorAll('.sheet')) s.hidd
 const hands = () => { const t = mode === 'town'; $('#hud').classList.toggle('town', t); $('#a').textContent = t ? '말 걸기' : 'A'; $('#a').hidden = t && !V.T.near; };
 function home(x, z) { mode = 'town'; G.on = false; paused = false; $('#hud').hidden = false; show(''); card(null); bossBar(null); $('#gold').textContent = save.coin; $('#best').textContent = save.best ? `최고 ${clock(save.best)}` : ''; field(); N.equip(D.START, 0); V.enter(x, z); inp.x = inp.z = 0; hands(); $('#title').hidden = true; if (net.user && !net.synced) match().catch(() => {}); S.music('home'); }
 // 첫 화면: 마을을 뒤에 두고 시작과 로그인
-function title() { home(); mode = 'title'; $('#hud').hidden = true; $('#title').hidden = false; iris.style.opacity = .8; face(); if (net.user) wait(match()).catch(() => {}); }
+function title() { home(); mode = 'title'; $('#hud').hidden = true; $('#title').hidden = false; TI.enter(); face(); if (net.user) wait(match()).catch(() => {}); }
 function face(t) { $('#best').textContent = save.best ? `최고 ${clock(save.best)}` : ''; $('#door').textContent = net.user ? net.user.id : '로그인'; $('#go').disabled = !!t; $('#go').textContent = t || '시작'; }
-function go() { if (mode !== 'title' || $('#go').disabled) return; show(''); mode = 'town'; $('#title').hidden = true; iris.style.opacity = 0; $('#hud').hidden = false; $('#gold').textContent = save.coin; hands(); }
+function go() { if (mode !== 'title' || $('#go').disabled) return; show(''); mode = 'town'; $('#title').hidden = true; home(); $('#hud').hidden = false; $('#gold').textContent = save.coin; hands(); }
 // 서버와 기록을 맞춘다. 싸우는 가운데에는 바꾸지 않는다
 async function match() { const o = await sync(read()); if (o && (mode === 'title' || mode === 'town')) { fill(o); stash(); $('#gold').textContent = save.coin; } else if (o) net.synced = false; }
 async function wait(p) { face('불러오는 중'); try { await p; } finally { face(); } }
@@ -88,6 +88,6 @@ const tap = (s, f) => $(s).addEventListener('click', () => { S.wake(); f(); }); 
 
 let last = 0, acc = 0, mus = 0; const DT = 1 / 120;
 function loop(t) { requestAnimationFrame(loop); const d = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; if ((mus += d) > 1) { mus = 0; S.music(mode === 'play' || mode === 'level' || mode === 'pause' ? G.boss ? G.bossN % 4 ? 'boss' : 'king' : 'ruin' : 'home'); }
-  if (mode === 'play') { acc += d; while (acc >= DT) { acc -= DT; step(DT); if (mode !== 'play') { acc = 0; break; } } if (G.on) { render(); hud(); } } else if (mode === 'town' || mode === 'talk' || mode === 'title') { acc += d; while (acc >= DT) { acc -= DT; V.step(DT); } if (mode !== 'play') V.render(); if (todo.length && (mode === 'town' || mode === 'title')) shoot(todo.shift()); } focus(); }
-addEventListener('resize', size); const todo = Object.keys(ARMS); size(); title(); document.fonts?.load('700 12px G11'); document.fonts?.load('15px G14');
-Object.assign(window, { nangin: { press, test, LD, G, D, N, R, A, inp, step, render, hud, item, wield, take, skill, roll, gain, offers, save, keep, focus, home, title, go, net, begin, forge, V, talk, bye, shoot, todo, get mode() { return mode; } } }); requestAnimationFrame(loop);
+  if (mode === 'play') { acc += d; while (acc >= DT) { acc -= DT; step(DT); if (mode !== 'play') { acc = 0; break; } } if (G.on) { render(); hud(); } } else if (mode === 'town' || mode === 'talk' || mode === 'title') { const T = mode === 'title' ? TI : V; acc += d; while (acc >= DT) { acc -= DT; T.step(DT); } if (mode !== 'play') T.render(); if (todo.length && (mode === 'town' || mode === 'title')) shoot(todo.shift()); } focus(); }
+addEventListener('resize', size); const todo = Object.keys(ARMS); TI.open(R, N, g); size(); title(); document.fonts?.load('700 12px G11'); document.fonts?.load('15px G14');
+Object.assign(window, { nangin: { press, test, TI, LD, G, D, N, R, A, inp, step, render, hud, item, wield, take, skill, roll, gain, offers, save, keep, focus, home, title, go, net, begin, forge, V, talk, bye, shoot, todo, get mode() { return mode; } } }); requestAnimationFrame(loop);
