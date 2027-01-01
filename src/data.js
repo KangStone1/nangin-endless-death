@@ -38,6 +38,8 @@ export const chance = (u, l, miss = 0) => Math.min(10, 10 - Math.floor(l / u.max
 export const wage = t => Math.floor(t / 4);
 // 처음 보는 무기에 다가갔을 때: 다가가는 때, 머무는 때, 풀리는 때(초), 시간이 흐르는 빠르기, 다가가는 배율, 알아보는 거리
 export const MEET = { into: .28, hold: 1.15, out: .4, slow: .1, zoom: 1.5, near: 1.7 };
+// 등에 메는 무기 수, 바닥 무기와 합성할 수 있는 가장 높은 등급(3 영웅까지 나온다. 요도는 떨어져야만 얻는다)
+export const BACK = 2, FUSE = 2;
 // 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초), step A 로 파고드는 거리
 export const AUTO = { pow: [14, 14, 18], draw: 22, rate: 1.05, rest: .45 }, LIGHT = { pow: [24, 24, 40], step: .45 };
 // 해금하는 스킬. cd 는 다시 쓰기까지(초)
@@ -48,6 +50,9 @@ export const SKILL = [
 // 스킬 강화: 한 단계마다 그 스킬을 쓸 때의 공격력이 오르고, 5와 10단계에서 1초 빨리 돌아온다
 export const ART = { max: 10, atk: l => 3 * l, cd: (s, l) => s.cd - (l >= 5) - (l >= 10), cost: (s, l) => 40 + Math.round(s.cost / 100) * 10 + 35 * l };
 // 커맨드는 처음부터 모두 나간다
+// 싸움 화면의 커맨드 칸: 앞서 누른 차례마다 이어서 나갈 것. [더 누를 차례, 기술]
+export const ROAD = { '': [['AB', 'whirl'], ['AAB', 'shadow'], ['BB', 'wave']], go: [['B', 'dash'], ['AB', 'whirl'], ['AAB', 'shadow']], A: [['B', 'whirl'], ['AB', 'shadow'], ['AAB', 'dance']], AA: [['B', 'shadow'], ['AB', 'dance']], AAA: [['B', 'dance']], B: [['A', 'twin'], ['B', 'wave']], R: [['A', 'slip'], ['B', 'fall']] };
+export const MOVE_KO = { whirl: '회오리 베기', shadow: '잔영참', dance: '귀검난무', twin: '제비 베기', wave: '초승달', dash: '돌진 베기', slip: '구름 베기', fall: '낙월' };
 export const COMMAND = [['A B', '회오리 베기'], ['A A B', '잔영참'], ['A A A B', '귀검난무'], ['B A', '제비 베기'], ['B B', '초승달'], ['이동 + B', '돌진 베기'], ['구르기 A', '구름 베기'], ['구르기 B', '낙월']];
 // 유물. icon 은 img/relics.png 의 칸
 export const RELIC = [
