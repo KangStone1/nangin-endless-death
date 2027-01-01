@@ -66,3 +66,5 @@ const THING = {
   food: ['.....kkk.....', '....kwwwk....', '...kwwwwsk...', '..kwwwwwssk..', '..kwwwwwwsk..', '.kwwkeeekwsk.', '.kwwkEeekwsk.', 'kwwwkEeekwwsk', 'kswwkEeekwssk', '.kkkkkkkkkkk.'],
   magnet: ['.kkkk...kkkk.', 'kwwwsk.kwwwsk', 'kwssgk.kwssgk', 'kkkkkk.kkkkkk', 'kprrRk.kprrRk', 'kprrRk.kprrRk', 'kprrRkkkprrRk', 'kprrrrrrrrrRk', '.kprrrrrrrRk.', '..kRRRRRRRk..', '...kkkkkkk...'] };
 export const thing = n => keep('thing' + n, () => { const L = THING[n], c = canvas(L[0].length, L.length), g = c.getContext('2d'); L.forEach((r, y) => [...r].forEach((q, x) => { if (DOT[q]) { g.fillStyle = DOT[q]; g.fillRect(x, y, 1, 1); } })); return c; });
+// 화면을 둥글게 여닫는다. r 은 남은 구멍의 반지름, 테두리는 한 줄 걸러 물린다
+export function iris(g, W, H, x, y, r) { g.fillStyle = '#05070c'; for (let j = 0; j < H; j++) { const d = j - y, q = r - (j & 1) * 3, w = Math.abs(d) < q ? Math.round(Math.sqrt(q * q - d * d)) : -1; if (w < 0) g.fillRect(0, j, W, 1); else { g.fillRect(0, j, x - w, 1); g.fillRect(x + w, j, W - x - w, 1); } } }

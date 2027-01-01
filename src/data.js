@@ -32,8 +32,14 @@ export const FORGE = [
   { id: 'as', ko: '무게 덜기', max: 10, cost: l => 50 + 45 * l, say: l => `공격 속도 +${5 * l}` },
   { id: 'far', ko: '날 늘이기', max: 8, cost: l => 60 + 60 * l, say: l => `공격 거리 +${l}` },
   { id: 'luck', ko: '좋은 쇠', max: 6, cost: l => 120 + 140 * l, say: l => l ? `무기 ${LUCK[l]}개마다 하나는 한 등급 높게` : '무기가 한 등급 높게 나온다' }];
-// 강화가 될 가망: 열 번 가운데 몇 번. 단계가 오를수록 줄고, 실패하면 한 단계 떨어지지만 다음 가망이 하나 는다
-export const chance = (u, l, miss = 0) => Math.min(10, 10 - Math.floor(l / u.max * 6) + miss);
+// 강화의 가망(%): 단계가 오를수록 성공이 줄고, 나머지는 유지와 하락으로 나뉜다
+const DROP_ = [0, 5, 10, 10, 15, 20];
+export const odds = (u, l) => { const f = Math.floor(l / u.max * 6); return { ok: 100 - f * 10, keep: f * 10 - DROP_[f], drop: DROP_[f] }; };
+// 확정 게이지의 칸 수. 실패할 수 있는 첫 단계가 3칸이고 한 단계마다 하나씩 늘어 8칸까지. 0 은 늘 되는 단계
+export const gauge = (u, l) => { const a = Math.ceil(u.max / 6); return l < a || l >= u.max ? 0 : Math.min(8, 3 + l - a); };
+// 강화 한 번. s 는 { forge 단계, miss 찬 칸, ward 하락 보호 }. 유지는 한 칸, 하락은 두 칸에 줄어든 한 칸까지 모두 세 칸 가까워진다
+// 한 번 하락하면 다음 하락 하나를 막아 준다
+export function temper(u, s, r = Math.random() * 100) { const k = u.id, l = s.forge[k], o = odds(u, l), n = s.miss[k] || 0, m = gauge(u, l); if (r < o.ok || m && n >= m) { s.forge[k]++; s.miss[k] = 0; return 'ok'; } if (r >= o.ok + o.keep && !s.ward[k]) { s.forge[k]--; s.ward[k] = 1; s.miss[k] = Math.max(0, n + 3 - m + gauge(u, l - 1)); return 'drop'; } const held = r >= o.ok + o.keep; if (held) s.ward[k] = 0; s.miss[k] = Math.min(m, n + 1); return held ? 'ward' : 'keep'; }
 // 오래 버틴 값: 1분에 15
 export const wage = t => Math.floor(t / 4);
 // 처음 보는 무기에 다가갔을 때: 다가가는 때, 머무는 때, 풀리는 때(초), 시간이 흐르는 빠르기, 다가가는 배율, 알아보는 거리
@@ -76,6 +82,7 @@ export const FOE = {
   mangja: { from: 0, hp: 14, v: 1.5, dmg: 7, reach: .95, xp: 1, r: .36, w: 10 }, runner: { from: 30, hp: 10, v: 2.7, dmg: 6, reach: .9, xp: 1, r: .34, w: 6 }, spear: { from: 75, hp: 22, v: 1.7, dmg: 10, reach: 1.5, xp: 2, r: .36, w: 5 }, fox: { from: 130, hp: 20, v: 3, dmg: 9, reach: 1, xp: 2, r: .34, w: 5 },
   straw: { from: 170, hp: 110, v: 1.25, dmg: 18, reach: 1.5, xp: 8, r: .6, w: 1.2, big: 1 }, water: { from: 210, hp: 32, v: 1.9, dmg: 11, reach: 1, xp: 2, r: .36, w: 6 }, bone: { from: 280, hp: 42, v: 2, dmg: 13, reach: 1.1, xp: 3, r: .36, w: 6 }, fire: { from: 340, hp: 36, v: 2.6, dmg: 14, reach: 1, xp: 3, r: .36, w: 5 },
   ogre: { from: 400, hp: 200, v: 1.5, dmg: 26, reach: 1.7, xp: 14, r: .65, w: 1.4, big: 1 }, tengu: { from: 450, hp: 48, v: 3, dmg: 15, reach: 1.1, xp: 4, r: .36, w: 5 }, frost: { from: 520, hp: 66, v: 2.1, dmg: 17, reach: 1.1, xp: 4, r: .36, w: 6 }, reaper: { from: 600, hp: 80, v: 2.5, dmg: 20, reach: 1.4, xp: 5, r: .36, w: 6 } };
+export const NAME = { mangja: '망자', runner: '달음귀', spear: '죽창귀', fox: '여우귀', straw: '허수아비귀', water: '물귀신', bone: '백골', fire: '불귀신', ogre: '도깨비', tengu: '까마귀 텐구', frost: '빙귀', reaper: '저승사자' };
 export const BOSS = [{ id: 'iron', ko: '무쇠 장수', hp: 900, v: 2, dmg: 20 }, { id: 'tiger', ko: '산군', hp: 1700, v: 2.9, dmg: 24 }, { id: 'raksha', ko: '나찰', hp: 2900, v: 2.5, dmg: 28 }, { id: 'yama', ko: '염라', hp: 4600, v: 2.2, dmg: 34 }];
 // 정예: 무리를 이끌고 나온다. hp 는 그대로 쓰는 값, n 은 몇 마리, pack 은 데려오는 수
 export const ELITE = [{ at: 180, kind: 'straw', ko: '허수아비 대장', hp: 1300, v: 1.6, dmg: 20, n: 1, pack: 14 }, { at: 360, kind: 'ogre', ko: '도깨비 대장', hp: 3600, v: 1.9, dmg: 28, n: 1, pack: 20 }, { at: 480, kind: 'ogre', ko: '도깨비 형제', hp: 3000, v: 2.1, dmg: 30, n: 2, pack: 22 }];
