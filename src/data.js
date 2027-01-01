@@ -55,6 +55,15 @@ export const RELIC = [
   { id: 'hp', icon: 14, ko: '백골 염주', max: 6, say: '최대 체력 +25' }, { id: 'def', icon: 12, ko: '누더기 도포', max: 5, say: '방어력 +2' }, { id: 'heal', icon: 13, ko: '약초', max: 5, say: '5초마다 체력 +2' }, { id: 'pull', icon: 15, ko: '매의 눈', max: 4, say: '더 멀리서 혼을 줍는다' },
   { id: 'cd', icon: 9, ko: '그늘 삿갓', max: 4, say: '스킬이 1초 빨리 돌아온다' }, { id: 'orbit', icon: 2, ko: '떠도는 단검', max: 5, say: '둘레를 도는 단검 +1' }, { id: 'fire', icon: 4, ko: '여우불', max: 5, say: '3초마다 적을 쫓는 불 +1' }, { id: 'moon', icon: 1, ko: '달 조각', max: 4, say: 'A 세 번마다 초승달이 날아간다' },
   { id: 'bolt', icon: 6, ko: '벼락 부적', max: 5, say: '커맨드와 스킬을 쓰면 벼락 +2' }, { id: 'blast', icon: 5, ko: '핏덩이', max: 4, say: '열 번째로 쓰러진 적마다 터진다' }, { id: 'hook', icon: 7, ko: '사슬 갈고리', max: 4, say: '구르며 지나간 적을 벤다' }, { id: 'echo', icon: 3, ko: '쌍둥이 칼', max: 4, say: 'B가 한 번 더 벤다' }];
+// 무기와 유물의 짝. 든 무기의 갈래(way)에 맞는 유물(id)을 MATE_N 개 모으면 그 무기의 A 와 B 가 달라진다. 무기를 바꾸면 짝도 바뀐다
+export const MATE_N = 3, MATE = [
+  { id: 'echo', ways: ['sword', 'dual'], of: '칼', ko: '그림자 칼', col: '#58c8d4', say: 'A로 벨 때마다 그림자가 한 번 더 벤다', pow: [32, 32, 52] },
+  { id: 'moon', ways: ['great'], of: '큰 칼', ko: '만월', col: '#ffe08a', say: '세 번째 A와 B마다 큰 달이 모두 꿰뚫고 간다', pow: 66 },
+  { id: 'blast', ways: ['axe'], of: '도끼와 몽둥이', ko: '피꽃', col: '#ff6a4a', say: '세 번째 A와 B마다 찍은 땅이 터진다', pow: 120 },
+  { id: 'bolt', ways: ['spear'], of: '창', ko: '뇌창', col: '#5aa8ff', say: 'A와 B로 찌른 줄을 따라 벼락이 떨어진다', pow: 46 },
+  { id: 'fire', ways: ['glaive', 'staff'], of: '월도와 봉', ko: '불바퀴', col: '#4f9bff', say: '세 번째 A와 B마다 여우불이 돌며 퍼진다', pow: 32 },
+  { id: 'hook', ways: ['flail'], of: '편곤', ko: '사슬 회오리', col: '#ff4a36', say: '세 번째 A와 B마다 적을 끌어모아 후려친다', pow: 62 }];
+export const mateOf = arm => MATE.find(m => m.ways.includes(ARMS[arm].way));
 export const needXp = lv => Math.round(6 + lv * 4 + lv * lv * .55);
 // 적. from 나오기 시작하는 때(초), reach 닿는 거리, xp 혼, r 몸집
 export const FOE = {
