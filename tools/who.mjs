@@ -14,7 +14,9 @@ const codex = async n => { await near(-9.4, 3.7); await key('#a'); await p.waitF
 // 해금: 체력 30% 아래에서 무쇠 장수
 const slay = k => p.evaluate(k => { set(601); play(.3); const G = nangin.G; G.hp = nangin.R && Math.round(200 * 0 + k * (100 + 25 * 4)); G.boss.hp = 1; G.boss.x = nangin.N.base.x; G.boss.z = nangin.N.base.z + 1; G.inv = 99; for (let i = 0; i < 400 && !G.clear; i++) { G.inv = 9; G.hp = Math.round(k * 200); if (i % 20 === 0) nangin.press('A'); nangin.step(1 / 60); } const c = G.clear; G.inv = 0; G.hp = 1; G.over = false; god = 0; play(40); return [c, nangin.save.done.brink || 0, document.querySelector('#end').textContent]; }, k);
 const a = await slay(.5); ok('절반에서는 안 열린다', a[0] && !a[1] && !/새 사람/.test(a[2])); const c = await slay(.29); ok('30% 아래면 열린다', c[0] && c[1] === 1 && /새 사람이 왔다 · 광전사/.test(c[2]), c[2].slice(0, 60)); await p.waitForTimeout(300); await snap('w3새사람');
-// 교대
+// 교대. 로그인 창을 열었다 닫은 뒤에도 멀쩡해야 한다
+await p.evaluate(() => nangin.title()); await p.click('#door'); ok('로그인 창 제목', await p.textContent('#who') === '로그인' && await p.isVisible('#who')); await p.click('#shut'); await p.click('#go');
+ok('이름표가 겹치지 않는다', await p.evaluate(() => { const L = [...document.querySelectorAll('[id]')].map(e => e.id); return new Set(L).size === L.length; }));
 ok('마을에 선다', await near(2.7, 6.9) === 'brute'); await p.waitForTimeout(300); await p.evaluate(() => nangin.V.render()); await snap('w4마을'); await key('#a'); await p.waitForTimeout(2000); await snap('w5교대'); await p.click('#whoL .bar'); await p.evaluate(() => { for (let i = 0; i < 9; i++) nangin.V.step(1 / 60); nangin.V.render(); }); await p.waitForTimeout(400); await snap('w6연기'); await p.evaluate(() => { for (let i = 0; i < 90; i++) nangin.V.step(1 / 60); nangin.V.render(); }); await snap('w7바뀜'); ok('바뀌고 저장된다', await p.evaluate(() => JSON.parse(localStorage.endless_save).who === 1 && nangin.N.burly === 1 && nangin.N.id === 'hatchet' && nangin.V.T.near?.id === 'ronin'));
 ok('열린 도감', /광전사.*체력이 많다/.test(await codex('w8도감')));
 // 힘과 몸
