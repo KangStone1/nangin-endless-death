@@ -83,10 +83,11 @@ export const FOE = {
   straw: { from: 170, hp: 110, v: 1.25, dmg: 18, reach: 1.5, xp: 8, r: .6, w: 1.2, big: 1 }, water: { from: 210, hp: 32, v: 1.9, dmg: 11, reach: 1, xp: 2, r: .36, w: 6 }, bone: { from: 280, hp: 42, v: 2, dmg: 13, reach: 1.1, xp: 3, r: .36, w: 6 }, fire: { from: 340, hp: 36, v: 2.6, dmg: 14, reach: 1, xp: 3, r: .36, w: 5 },
   ogre: { from: 400, hp: 200, v: 1.5, dmg: 26, reach: 1.7, xp: 14, r: .65, w: 1.4, big: 1 }, tengu: { from: 450, hp: 48, v: 3, dmg: 15, reach: 1.1, xp: 4, r: .36, w: 5 }, frost: { from: 520, hp: 66, v: 2.1, dmg: 17, reach: 1.1, xp: 4, r: .36, w: 6 }, reaper: { from: 600, hp: 80, v: 2.5, dmg: 20, reach: 1.4, xp: 5, r: .36, w: 6 } };
 export const NAME = { mangja: '망자', runner: '달음귀', spear: '죽창귀', fox: '여우귀', straw: '허수아비귀', water: '물귀신', bone: '백골', fire: '불귀신', ogre: '도깨비', tengu: '까마귀 텐구', frost: '빙귀', reaper: '저승사자' };
-export const BOSS = [{ id: 'iron', ko: '무쇠 장수', hp: 900, v: 2, dmg: 20 }, { id: 'tiger', ko: '산군', hp: 1700, v: 2.9, dmg: 24 }, { id: 'raksha', ko: '나찰', hp: 2900, v: 2.5, dmg: 28 }, { id: 'yama', ko: '염라', hp: 4600, v: 2.2, dmg: 34 }];
+export const BOSS = [{ id: 'iron', ko: '무쇠 장수', hp: 900, v: 2, dmg: 20 }, { id: 'tiger', ko: '산군', hp: 1300, v: 2.9, dmg: 24 }, { id: 'raksha', ko: '나찰', hp: 1800, v: 2.5, dmg: 28 }, { id: 'yama', ko: '염라', hp: 2100, v: 2.2, dmg: 34 }];
 // 정예: 무리를 이끌고 나온다. hp 는 그대로 쓰는 값, n 은 몇 마리, pack 은 데려오는 수
 export const ELITE = [{ at: 180, kind: 'straw', ko: '허수아비 대장', hp: 1300, v: 1.6, dmg: 20, n: 1, pack: 14 }, { at: 360, kind: 'ogre', ko: '도깨비 대장', hp: 3600, v: 1.9, dmg: 28, n: 1, pack: 20 }, { at: 480, kind: 'ogre', ko: '도깨비 형제', hp: 3000, v: 2.1, dmg: 30, n: 2, pack: 22 }];
-// 첫 보스는 10분, 그 뒤로는 앞 보스가 나온 지 4분마다(초)
-export const bossAt = n => 600 + 240 * n;
+// 한 판의 끝: boss 초에 보스가 나온다. 쓰러뜨리면 클리어이고 그때부터, 못 쓰러뜨려도 flood 초부터 적이 쏟아진다. warn 초 전에 알린다
+// every 쏟아지는 사이(초), v 빠르기 배, grow 1초마다 불어나는 피해 [못 쓰러뜨렸을 때, 클리어 뒤], pay 클리어 노잣돈
+export const END = { boss: 600, flood: 720, warn: 30, every: .025, v: 1.45, grow: [.05, .14], pay: 300 };
 // 시간이 지날수록 적이 질겨지고 아파진다
 export const tough = t => 1 + t / 60 * .2 + (t / 60) ** 2 * .035, hurtful = t => 1 + t / 60 * .07, crowd = t => Math.min(150, 14 + t / 60 * 15);
