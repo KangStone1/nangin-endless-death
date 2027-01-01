@@ -46,6 +46,8 @@ const DRAW = {
   flurry: p => { p.arc(D, 9, 16, 10, -1.8, .7, 3); p.arc(M, 12, 13, 11, -1.7, .8, 3); p.arc(P, 10, 10, 12, -1.1, 1.3, 4, Y); p.line(P, 2, 21, 20, 8); p.line(R, 3, 14, 17, 3); },
   stomp: p => { for (const [x, y] of [[5, 7], [17, 5], [12, 15]]) { p.star(Y, x, y + 2, 7, 5, 2); p.ball(P, x, y + 2, 2); } p.dot(D, 2, 22, 20, 1); },
   gust: p => { for (const [y, r, k] of [[4, 10, P], [8, 8, T], [12, 6, P], [16, 4, T], [20, 2.4, M]]) p.ring(k, 12 + (y % 8 ? 1 : -1), y, r, .32, 1.8); },
+  drop: p => { for (const [x, y, k] of [[4, 6, M], [17, 3, M], [11, 1, P]]) { p.line(W, x + 1, y, x + 1, y + 5); p.dot(D, x - 2, y + 6, 7, 1); p.dot(k, x - 2, y + 7, 7, 4); p.dot(Y, x - 2, y + 11, 7, 1); } p.ring(O, 12, 19, 10, .32, 1.6); p.dot(P, 6, 18, 12, 1); },
+  grind: p => { p.line(W, 1, 20, 7, 14, 3); for (let i = 0; i < 12; i++) { p.dot(M, 7 + i, 13 - i, 3, 3); if (i % 3 === 0) { p.dot(P, 10 + i, 15 - i, 2, 2); p.dot(P, 11 + i, 16 - i, 1, 1); } } for (const [x, y] of [[18, 16], [21, 12], [15, 20], [21, 19]]) p.dot(R, x, y, 2, 2); p.dot(Y, 19, 9, 1, 1); p.dot(Y, 13, 17, 1, 1); },
   meteor: p => { for (const [d, k] of [[0, O], [3, Y], [-3, O]]) p.line(k, 21 + Math.min(0, d), 1 + Math.max(0, d), 12, 12, 2); p.ball(D, 9, 15, 6.5); p.ball(M, 8, 14, 4); p.dot(P, 6, 11, 2, 2); for (const [x, y] of [[2, 12], [8, 7], [15, 18], [5, 21]]) p.dot(P, x, y, 2, 2); },
 };
 const ALL = new Map();

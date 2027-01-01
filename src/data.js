@@ -6,7 +6,8 @@ export const GRADE = [{ ko: '일반', col: '#c5c8cc', k: 1, opt: 0, glow: 0 }, {
 // 떨어질 확률: 적 하나마다, 그리고 떨어졌을 때의 등급 무게
 export const DROP = { foe: .01, big: .08, odds: [56, 28.6, 11, 3, .4, 0, 0, 1], elite: [0, 40, 40, 15, 3, 0, 0, 2] };
 // 떨어지는 무기를 해금하는 값. 0 은 처음부터 떨어진다. 요도는 그 무기를 해금해야 나온다
-export const ARM_COST = { katana: 0, hwando: 0, long: 0, hatchet: 0, spear: 0, staff: 0, flail: 0, dagger: 150, tachi: 150, twin: 250, club: 250, axe: 300, trident: 300, glaive: 400, pike: 400, great: 500, longflail: 500, fiend: 600, blood: 700, scythe: 800, double: 800, ghost: 900, halberd: 1000, horse: 1200, chainball: 1400 };
+export const ARM_COST = { katana: 0, hwando: 0, long: 0, hatchet: 0, spear: 0, staff: 0, flail: 0, dagger: 150, tachi: 150, twin: 250, club: 250, axe: 300, trident: 300, glaive: 200, pike: 400, great: 500, longflail: 500, fiend: 600, blood: 700, scythe: 800, double: 800, ghost: 900, halberd: 1000, horse: 1200, chainball: 1400,
+  mace: 0, hammer: 0, cleaver: 0, pillar: 0, saw: 600, anchor: 1000, bell: 1300 };
 export const FREE = Object.keys(ARM_COST).filter(k => !ARM_COST[k]);
 // 특수 효과. 전설은 하나, 신화는 둘, 초월은 셋이 무작위로 붙는다. 수치는 game.js 의 '특수 효과'에 있다
 export const FX = { zap: ['번개', '벨 때마다 번개가 둘에게 옮겨붙는다'], ember: ['불씨', '쓰러진 적 넷마다 터진다'], frost: ['서리', '세 번째 베기에 맞은 적이 1초 언다'], leech: ['흡혈', '벨 때마다 체력 +1'], crit: ['급소', '다섯 번에 한 번 두 배로 벤다'], exec: ['처형', '체력이 바닥난 적은 바로 쓰러진다'], quake: ['지진', 'B와 커맨드마다 땅이 터진다'], shade: ['잔상', '벤 자리를 잔상이 한 번 더 벤다'], swift: ['질풍', '적을 쓰러뜨리면 3초 동안 공격 속도 +40'], guard: ['수호', '12초마다 피해를 한 번 막는다'], flow: ['기세', '커맨드의 피해가 40% 오른다'] };
@@ -19,9 +20,13 @@ export const DEMON = [
   { id: 'baekgwi', ko: '백귀', arm: 'blood', fx: ['leech', 'exec'], say: '쓰러진 적이 원혼이 되어 다른 적을 문다' },
   { id: 'chalna', ko: '찰나', arm: 'hwando', fx: ['frost', 'flow'], say: '세 번째 베기마다 시간이 2초 멈춘다' },
   { id: 'gwancheon', ko: '관천', arm: 'pike', fx: ['exec', 'crit'], say: '찌르기가 화면 끝까지 꿰뚫는다' },
-  { id: 'hwangcheon', ko: '황천', arm: 'scythe', fx: ['guard', 'quake'], say: '적을 끌어모으고, 벨 때마다 체력이 찬다' }];
+  { id: 'hwangcheon', ko: '황천', arm: 'scythe', fx: ['guard', 'quake'], say: '적을 끌어모으고, 벨 때마다 체력이 찬다' },
+  { id: 'bungak', ko: '붕악', arm: 'axe', fx: ['crit', 'swift'], say: '칠 때마다 땅이 앞으로 길게 갈라진다' },
+  { id: 'cheonbeol', ko: '천벌', arm: 'hammer', fx: ['quake', 'guard'], say: '세 번째 공격마다 큰 벼락이 떨어진다' },
+  { id: 'agwi', ko: '아귀', arm: 'horse', fx: ['leech', 'exec'], say: '체력이 줄어들수록 칼이 커진다' }];
 // 무기의 무게(kg). 쥔 무기의 무게가 공격력, 공격 속도, 이동 속도를 정한다. 카타나가 기준이다
-export const KG = { dagger: .4, hatchet: .9, hwando: 1.1, katana: 1.2, staff: 1.3, tachi: 1.5, fiend: 1.6, spear: 1.8, twin: 1.8, flail: 1.9, blood: 2.3, trident: 2.4, long: 2.5, ghost: 2.7, scythe: 2.8, pike: 2.8, longflail: 2.9, glaive: 3.4, club: 4.2, halberd: 4.4, axe: 4.8, double: 5.5, great: 6.2, chainball: 6.8, horse: 8.7 };
+export const KG = { dagger: .4, hatchet: .9, hwando: 1.1, katana: 1.2, staff: 1.3, tachi: 1.5, fiend: 1.6, spear: 1.8, twin: 1.8, flail: 1.9, blood: 2.3, trident: 2.4, long: 2.5, ghost: 2.7, scythe: 2.8, pike: 2.8, longflail: 2.9, glaive: 3.4, club: 4.2, halberd: 4.4, axe: 4.8, double: 5.5, great: 6.2, chainball: 6.8, horse: 8.7,
+  mace: 3.8, cleaver: 4.6, hammer: 5.2, saw: 5.8, anchor: 7.4, bell: 7.8, pillar: 8 };
 // kg 을 손에 느껴지는 무게 1~10 으로 바꾼다. 무거운 쪽은 완만해서 참마검도 쓸 만하다
 const FEEL = [[.4, 1], [1.2, 3], [1.9, 4], [2.5, 5], [2.9, 6], [3.4, 7], [4.6, 8], [6.2, 9], [8.7, 10]];
 export const heft = id => { const k = KG[id], i = Math.max(1, FEEL.findIndex(f => f[0] >= k)), [a, x] = FEEL[i - 1], [b, y] = FEEL[i]; return x + (y - x) * (k - a) / (b - a); };
@@ -93,7 +98,7 @@ export const par = (k, up) => k === 'A' ? PAR.a : k === 'auto' ? PAR.auto(up.aut
 export const OLD = { iai: 0, flash: 120, gale: 200, sever: 300, wraith: 420, petal: 560, cage: 720, rain: 950, moon: 1300, rift: 1800 };
 // 스킬이 하는 일
 export const SAY = { iai: '칼을 거두었다가 앞을 크게 벤다', flash: '빛처럼 꿰뚫고 지나간다', sever: '앞으로 길게 갈라 버린다', petal: '여섯 번 흩날리듯 벤다', cage: '가까운 무리를 가두고 꿰뚫는다', moon: '붉은 달이 떨어진다', dance: '잔상과 함께 쉬지 않고 벤다',
-  cut: '앞을 크게 휘두른다', flurry: '쉬지 않고 몰아친다', rage: '일곱 초 동안 모든 손이 빨라진다', thrust: '빠르게 여러 번 찌른다', spin: '빙글빙글 돌며 벤다', pull: '둘레의 적을 끌어모아 벤다', dash: '꿰뚫으며 달려 나간다', fan: '칼바람을 날린다', crack: '앞으로 길게 땅을 가른다', burst: '땅을 내리쳐 터뜨린다', gore: '피를 터뜨린다', quake: '앞으로 줄지어 땅이 솟는다', quakes: '둘레의 땅이 모두 솟는다', ring: '떨림이 둥글게 퍼진다', souls: '혼이 적을 쫓아가 문다', cross: '열십자로 벤다', knives: '비수를 던진다', hurl: '무기를 던졌다가 돌려받는다', hunt: '적에서 적으로 옮겨 다니며 벤다', ghosts: '잔상이 둘레를 벤다', blades: '칼이 둥글게 꽂힌다', rift: '앞의 땅이 통째로 갈라진다', lances: '끝까지 닿는 찌르기', bolts: '벼락이 떨어진다', storm: '벼락이 쏟아진다', rain: '하늘에서 창이 쏟아진다', dragon: '푸른 용이 적을 쫓아다닌다', sweep: '길게 늘어난 봉이 한 바퀴 쓴다', stomp: '적이 선 자리마다 내리친다', gust: '회오리가 적을 휩쓴다', meteor: '하늘에서 쇳덩이가 떨어진다' };
+  cut: '앞을 크게 휘두른다', flurry: '쉬지 않고 몰아친다', rage: '일곱 초 동안 모든 손이 빨라진다', thrust: '빠르게 여러 번 찌른다', spin: '빙글빙글 돌며 벤다', pull: '둘레의 적을 끌어모아 벤다', dash: '꿰뚫으며 달려 나간다', fan: '칼바람을 날린다', crack: '앞으로 길게 땅을 가른다', burst: '땅을 내리쳐 터뜨린다', gore: '피를 터뜨린다', quake: '앞으로 줄지어 땅이 솟는다', quakes: '둘레의 땅이 모두 솟는다', ring: '떨림이 둥글게 퍼진다', souls: '혼이 적을 쫓아가 문다', cross: '열십자로 벤다', knives: '비수를 던진다', hurl: '무기를 던졌다가 돌려받는다', hunt: '적에서 적으로 옮겨 다니며 벤다', ghosts: '잔상이 둘레를 벤다', blades: '칼이 둥글게 꽂힌다', rift: '앞의 땅이 통째로 갈라진다', lances: '끝까지 닿는 찌르기', bolts: '벼락이 떨어진다', storm: '벼락이 쏟아진다', rain: '하늘에서 창이 쏟아진다', dragon: '푸른 용이 적을 쫓아다닌다', sweep: '길게 늘어난 봉이 한 바퀴 쓴다', stomp: '적이 선 자리마다 내리친다', gust: '회오리가 적을 휩쓴다', meteor: '하늘에서 쇳덩이가 떨어진다', drop: '하늘에서 무기가 떨어져 터진다', grind: '앞의 적을 쉬지 않고 갈아 버린다' };
 // 스킬 강화: 한 단계마다 그 스킬을 쓸 때의 공격력이 오르고, 5와 10단계에서 1초 빨리 돌아온다
 export const ART = { max: 10, atk: l => 3 * l, cd: (s, l) => s.cd - (l >= 5) - (l >= 10), cost: (s, l) => 40 + Math.round(s.cost / 100) * 10 + 35 * l };
 // 바닥에 놓인 무기: life 등급마다 머무는 때(초), max 한꺼번에 놓이는 수(요도는 빼고), old 버린 것이 머무는 때, tall 가장 큰 키(도트)
