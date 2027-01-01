@@ -14,6 +14,12 @@ export const QUEST = {
     { ko: '첫 조화', say: '무기가 부르는 소리를 들어 보아라.', goal: '조화 한 번 이루기', to: 1, add: 1, get: did('mate'), pay: 250 },
     { ko: '긴 밤', say: '여덟 번째 종이 울릴 때까지 살아 있어라.', goal: '한 방에서 8분 버티기', to: 480, time: 1, get: s => most(s.far), pay: 400 },
     { ko: '다섯 번의 끝', say: '끝을 보았느냐. 아직 모자라다.', goal: '5번 클리어하기', to: 5, get: s => sum(s.clear), pay: 800 }],
+  store: [
+    { ko: '빈 선반', say: '선반이 텅 비었어요. 새 무기를 들여 주세요!', goal: '무기 2가지 해금하기', to: 2, add: 1, get: s => s.arms.length, pay: 150 },
+    { ko: '가벼운 손', say: '안 쓰는 건 과감히 버리세요. 꾸욱 누르면 돼요.', goal: '무기 10번 버리기', to: 10, add: 1, get: did('chuck'), pay: 200 },
+    { ko: '전설을 보다', say: '전설은 저도 한 번밖에 못 봤어요.', goal: '합성으로 전설 만들기', to: 1, add: 1, get: did('legend'), pay: 300 },
+    { ko: '유물 장부', say: '장부에 빈칸이 많아요. 채워 주실래요?', goal: '도감에 유물 20가지 채우기', to: 20, get: s => new Set(s.rel).size, pay: 400 },
+    { ko: '끝을 넘은 것', say: '스승님도 평생 못 만든 게 있대요.', goal: '합성으로 초월 만들기', to: 1, add: 1, get: did('beyond'), pay: 1000 }],
   keeper: [
     { ko: '빈 책장', say: '쓸 것이 없어 먹이 말랐습니다.', goal: '도감 15칸 채우기', to: 15, get: s => total(s)[0], pay: 100 },
     { ko: '닫힌 방', say: '저 동굴의 다음 방에는 무엇이 있습니까.', goal: '방 3개 열기', to: 3, get: s => ROOMS.filter((_, i) => opened(s, i)).length, pay: 200 },

@@ -17,6 +17,9 @@
 ## 인물
 나설 수 있는 사람은 `src/who.js` 에 있다. 몸은 `Hero.body(n)` 이 바꾸고, 마을에 서 있는 그림은 `node tools/bake.mjs ronin,brute` 로 굽는다.
 
+## 피해 맞추기
+기준은 `src/data.js` 의 `PAR`. A 한 번을 100%로 저절로 베기 80%(대장간에서 120%까지), B 120%, 커맨드 150~200%. `style.js` 의 휘두르기나 피해를 고치면 `node tools/scale.mjs` 로 다시 재고 `npm run build` 한다. 재주 있는 적은 `src/foes.js`, 사건은 `src/events.js`. `node tools/live.mjs new 3` 은 서툰 손으로 몇 초나 버티는지 잰다.
+
 ## 저작권
 © 2027 KangStone1. All rights reserved. [LICENSE](LICENSE)
 

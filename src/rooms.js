@@ -13,4 +13,6 @@ export const ROOMS = [
 export const opened = (s, i) => !ROOMS[i].need || ROOMS[i].has(s) >= ROOMS[i].to;
 export const count = (s, i) => { const r = ROOMS[i], f = r.say || (n => n); return `${f(Math.min(r.to, r.has(s)))} / ${f(r.to)}`; };
 // 깊은 방일수록: skip 초 뒤에 나올 적이 벌써 나오고, 그 3분의 1만큼 질겨져 있다. 보스는 LORD 번째, 노잣돈은 pay 배
-export const skip = i => i * 45, LORD = [0, 0, 1, 1, 2, 2, 3], pay = i => 1 + i * .25;
+export const skip = i => i * 45, LORD = [0, 0, 1, 1, 2, 2, 3], pay = i => 1 + i * .5;
+// 방마다 적의 체력과 피해가 몇 배인가. 앞 방에서 번 노잣돈으로 강화하지 않으면 다음 방을 못 깬다
+export const TOUGH = [1, 1.4, 1.9, 2.6, 3.4, 4.5, 6], HURT = [1, 1.2, 1.4, 1.65, 1.9, 2.2, 2.6];
