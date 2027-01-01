@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#13242b"><title>낭인: 끝없는 죽음</title>
+<style>
+@font-face{font-family:G11;font-weight:700;src:url(fonts/Galmuri11-Bold.woff2) format('woff2')}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:#13242b;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none}[hidden]{display:none!important}
+#pad{position:absolute;left:0;top:0;pointer-events:none}#pad,#pad i{width:0;height:0}#pad::before,#pad i::before{content:'';position:absolute;border-radius:50%}#pad::before{left:-44px;top:-44px;width:88px;height:88px;border:2px solid #f6f4ec55}#pad i{position:absolute;display:block}#pad i::before{left:-18px;top:-18px;width:36px;height:36px;background:#f6f4ec66}
+#act{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:end}
+button{width:64px;height:64px;border:3px solid #454858;border-radius:0;background:#0a0b12;color:#f6f4ec;font:700 11px/1 G11,sans-serif;touch-action:none}#cut{width:76px;height:76px}button:active{background:#272a3c}
+</style></head><body><canvas aria-label="낭인"></canvas><div id="pad" hidden><i></i></div><div id="act"><button id="roll">구르기</button><button id="cut">베기</button></div>
+<script src="nangin.js"></script></body></html>
