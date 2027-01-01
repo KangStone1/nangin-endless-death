@@ -26,3 +26,4 @@ const pool = {}; window.boss = (who, atks, px, cell) => { R.world(0); R.theme('s
 window.ready = 1;
 // 마을은 town-page.js 에. 같은 화면과 시트를 쓴다
 import './town-page.js'; window.bakeTown = () => window.town(sheet, R, line, .04); window.bakeFolk = who => window.folk(who, sheet, R, line, .04);
+import './land-page.js'; window.bakeLand = async (k, f) => window.rim(window.land(k, f, sheet, R, line, .04));

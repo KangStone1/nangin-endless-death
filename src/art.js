@@ -5,6 +5,7 @@ const TAU = Math.PI * 2;
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const IMG = {}; export { SHEETS };
 const load = n => new Promise((y, x) => { const i = new Image(); i.onload = () => y(i); i.onerror = () => x(new Error(n)); i.src = at(`foes/${n}.png`); });
+export const pic = async n => { const i = await load(n); await i.decode?.().catch(() => {}); return i; };
 // 한 색으로 칠한 몸
 export function tinted(img, col, a = 1) { const c = canvas(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; }
 // 시트를 부르고 흰 몸까지 만든다. 쓰지 않는 보스는 놓아준다
@@ -34,7 +35,7 @@ export function ground(f, seed) {
 }
 /* 칼자국: 초승달. 크기·각도·때마다 한 번만 찍어 두고 다시 쓴다 */
 const memo = new Map(), keep = (k, f) => { let v = memo.get(k); if (!v) { if (memo.size > 700) memo.delete(memo.keys().next().value); memo.set(k, v = f()); } return v; };
-const COL = { w: ['#f6f4ec', '#c5c8cc', '#878b99'], r: ['#ffe0d0', '#ff4a36', '#9a2a24'], t: ['#dffcf6', '#58c8d4', '#1f6f80'], k: ['#ff4a36', '#3a1020', '#1a0810'], e: ['#ffe0d0', '#ff6a4a', '#8c2420'], v: ['#f0dcff', '#a45ae8', '#4a1a6e'] };
+const COL = { w: ['#f6f4ec', '#c5c8cc', '#878b99'], r: ['#ffe0d0', '#ff4a36', '#9a2a24'], t: ['#dffcf6', '#58c8d4', '#1f6f80'], k: ['#ff4a36', '#3a1020', '#1a0810'], e: ['#ffe0d0', '#ff6a4a', '#8c2420'], m: ['#ffffff', '#ffeeb0', '#c9a45a'], n: ['#ffe08a', '#c9a45a', '#86602f'], v: ['#f0dcff', '#a45ae8', '#4a1a6e'] };
 // full 이면 한 바퀴
 export const slash = (R, ang, step, col = 'w', full = 0, flip = 0) => { R = Math.round(R / 2) * 2; const A = full ? 0 : (Math.round(ang / TAU * 24) + 24) % 24; return keep(`s${R},${A},${step},${col},${full},${flip}`, () => {
   const c = canvas(R * 2 + 2, R * 2 + 2), g = c.getContext('2d'), a0 = A / 24 * TAU, half = full ? Math.PI : 1.25, k = step / 5;
@@ -49,6 +50,8 @@ export const crescent = (R, ang, col) => { const A = (Math.round(ang / TAU * 32)
 // 칼 한 자루: 길이 L, 각도
 export const knife = (L, ang, hot) => { const A = (Math.round(ang / TAU * 32) + 32) % 32; return keep(`k${L},${A},${hot}`, () => { const S = L + 6, c = canvas(S, S), g = c.getContext('2d'), a = A / 32 * TAU, X = Math.cos(a), Y = Math.sin(a), h = L / 2; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = (x - S / 2 + .5) * X + (y - S / 2 + .5) * Y, v = -(x - S / 2 + .5) * Y + (y - S / 2 + .5) * X, grip = u < -h * .45, w = grip ? 1 : Math.min(1.7, (h - u) * .6); if (u < -h || u > h) continue; if (Math.abs(v) <= w) { g.fillStyle = grip ? (hot ? '#7a1c1e' : '#454858') : v < 0 ? (hot ? '#ffab7a' : '#f6f4ec') : hot ? '#ff4a36' : '#878b99'; g.fillRect(x, y, 1, 1); } else if (Math.abs(v) <= w + 1) { g.fillStyle = '#0a0b12'; g.fillRect(x, y, 1, 1); } } return c; }); };
 export const ball = (R, cols) => keep(`b${R},${cols}`, () => { const c = canvas(R * 2 + 3, R * 2 + 3), g = c.getContext('2d'); for (let y = -R - 1; y <= R + 1; y++) for (let x = -R - 1; x <= R + 1; x++) { const d = Math.hypot(x, y); if (d > R + .9) continue; g.fillStyle = d > R - .1 ? '#0a0b12' : Math.hypot(x + R * .25, y + R * .3) < R * .45 ? cols[0] : d < R * .8 ? cols[1] : cols[2]; g.fillRect(x + R + 1, y + R + 1, 1, 1); } return c; });
+// 혼불: 둥근 머리 위로 꼬리가 일렁인다. 큰 것에는 눈이 있다
+export const soul = (R, fr, C) => keep(`u${R},${fr & 3},${C}`, () => { const T = Math.round(R * 2.9), W = Math.ceil(R * 2) * 2 + 5, H = Math.ceil(R * 2 + T) + 4, c = canvas(W, H), g = c.getContext('2d'), m = W >> 1, b = H - 2 - R, ph = (fr & 3) * Math.PI / 2; const inn = (x, y) => { const d = Math.hypot(x - m, y - b); if (d <= R) return 1 - d / R; const u = (b - y) / T; if (u <= 0 || u > 1) return -1; const w = R * (1 - u) ** .75, e = Math.abs(x - m - Math.sin(u * 3.6 + ph) * u * R * .8); return e <= w ? (1 - e / w) * (1 - u) * .75 : -1; }; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = inn(x, y); if (q < 0) { if (R > 1 && (inn(x + 1, y) >= 0 || inn(x - 1, y) >= 0 || inn(x, y + 1) >= 0 || inn(x, y - 1) >= 0)) { g.fillStyle = '#0a0b12'; g.fillRect(x, y, 1, 1); } continue; } g.fillStyle = q > .5 ? C[0] : q > .26 ? C[1] : q > .1 ? C[2] : C[3]; g.fillRect(x, y, 1, 1); } if (R > 3) { g.fillStyle = C[3]; for (const e of [-2, 1]) g.fillRect(m + e, Math.round(b) - 1, 1, 2); } return c; });
 export const put = (g, c, x, y) => g.drawImage(c, Math.round(x) - (c.width >> 1), Math.round(y) - (c.height >> 1));
 /* 숫자와 짧은 글: 한 번 쓴 것은 그림으로 남긴다 */
 export const word = (s, col, big) => keep(`w${s},${col},${big}`, () => { const c = canvas(1, 1); let g = c.getContext('2d'); const f = `700 ${big ? 24 : 12}px G11`; g.font = f; c.width = Math.ceil(g.measureText(s).width) + 4; c.height = big ? 32 : 18; g = c.getContext('2d'); g.font = f; g.textBaseline = 'middle'; const m = c.height >> 1; g.fillStyle = '#0a0b12'; for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.fillText(s, 2 + x, m + y); g.fillStyle = col; g.fillText(s, 2, m); return crisp(c); });
