@@ -3,7 +3,7 @@
 <style>
 @font-face{font-family:G11;font-weight:700;src:url(fonts/Galmuri11-Bold.woff2) format('woff2')}
 *{box-sizing:border-box;margin:0}html,body{height:100%}body{overflow:hidden;background:#0a0b12;color:#f6f4ec;font:700 11px/1.55 G11,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:none;-webkit-tap-highlight-color:transparent}
-#view{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none}img{image-rendering:pixelated}[hidden]{display:none!important}
+#view{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none;transform-origin:0 0}#iris{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;opacity:0}img{image-rendering:pixelated}[hidden]{display:none!important}
 button{font:inherit;color:inherit;background:#0a0b12;border:2px solid #454858;border-radius:0;padding:0;touch-action:manipulation;cursor:pointer}button:active{background:#272a3c}button:focus-visible{outline:2px solid #f6f4ec}
 #pad{position:absolute;left:0;top:0;pointer-events:none}#pad,#pad i{width:0;height:0}#pad::before,#pad i::before{content:'';position:absolute;border-radius:50%}#pad::before{left:-44px;top:-44px;width:88px;height:88px;border:2px solid #f6f4ec55}#pad i{position:absolute;display:block}#pad i::before{left:-18px;top:-18px;width:36px;height:36px;background:#f6f4ec66}
 #hud{position:absolute;inset:0;pointer-events:none;text-shadow:1px 0 #0a0b12,-1px 0 #0a0b12,0 1px #0a0b12,0 -1px #0a0b12}#hud button{pointer-events:auto;touch-action:none}
@@ -22,7 +22,7 @@ header{display:flex;align-items:center;gap:12px}header h2{flex:1}.back{width:48p
 .relic{display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;min-height:72px;border-color:#878b99}.relic div{flex:1}.relic b{display:block}.relic span{color:#c5c8cc}.relic em{font-style:normal;color:#878b99}.relic i,.bag i{width:48px;height:48px;background:url(img/relics.png);image-rendering:pixelated;flex:none}#pick{display:flex;flex-direction:column;gap:10px}
 dl{display:grid;grid-template-columns:1fr auto;gap:4px;margin:8px 0}dt{color:#878b99}dd{text-align:right}.now{display:flex;gap:10px;align-items:center}.bag{display:flex;flex-wrap:wrap;gap:6px}.bag span{display:flex;align-items:end}.bag i{display:block;margin:-10px -12px -10px -10px;transform:scale(.5)}.bar{height:48px}
 @media (max-height:520px){.low{height:80%}}
-</style></head><body><canvas id="view" aria-label="낭인"></canvas>
+</style></head><body><canvas id="view" aria-label="낭인"></canvas><canvas id="iris"></canvas>
 <div id="hud" hidden><div id="top"><div id="xp"><i></i></div><div id="line"><span id="lv"></span><span class="k" id="kills"></span><span class="g" id="gold"></span><span id="time"></span><button id="stop" aria-label="멈춤"></button></div><div id="boss" hidden><b></b><div><i></i></div></div></div><div id="say" hidden></div><button id="card" hidden></button><div id="act"><button id="a">A</button><button id="b">B</button><button id="roll">구르기</button><button class="sk"><span></span><b></b></button><button class="sk"><span></span><b></b></button><button class="sk"><span></span><b></b></button></div></div><div id="pad" hidden><i></i></div>
 <div id="title"><h1><small>낭인</small>끝없는 죽음</h1><p id="best"></p></div>
 <section class="sheet low" id="forge" hidden><p class="line"></p><header><h2>대장간</h2><span class="g" id="coin2"></span><button class="back">나가기</button></header><div class="list" id="forgeL"></div><div id="first"></div></section>

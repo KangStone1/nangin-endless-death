@@ -31,6 +31,10 @@ export const FORGE = [
   { id: 'luck', ko: '좋은 쇠', max: 6, cost: l => 120 + 140 * l, say: l => l ? `무기 ${LUCK[l]}개마다 하나는 한 등급 높게` : '무기가 한 등급 높게 나온다' }];
 // 강화가 될 가망: 열 번 가운데 몇 번. 단계가 오를수록 줄고, 실패하면 한 단계 떨어지지만 다음 가망이 하나 는다
 export const chance = (u, l, miss = 0) => Math.min(10, 10 - Math.floor(l / u.max * 6) + miss);
+// 오래 버틴 값: 1분에 15
+export const wage = t => Math.floor(t / 4);
+// 처음 보는 무기에 다가갔을 때: 다가가는 때, 머무는 때, 풀리는 때(초), 시간이 흐르는 빠르기, 다가가는 배율, 알아보는 거리
+export const MEET = { into: .28, hold: 1.15, out: .4, slow: .1, zoom: 1.5, near: 1.7 };
 // 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초), step A 로 파고드는 거리
 export const AUTO = { pow: [14, 14, 18], draw: 22, rate: 1.05, rest: .45 }, LIGHT = { pow: [24, 24, 40], step: .45 };
 // 해금하는 스킬. cd 는 다시 쓰기까지(초)
@@ -55,6 +59,7 @@ export const FOE = {
   straw: { from: 170, hp: 110, v: 1.25, dmg: 18, reach: 1.5, xp: 8, r: .6, w: 1.2, big: 1 }, water: { from: 210, hp: 32, v: 1.9, dmg: 11, reach: 1, xp: 2, r: .36, w: 6 }, bone: { from: 280, hp: 42, v: 2, dmg: 13, reach: 1.1, xp: 3, r: .36, w: 6 }, fire: { from: 340, hp: 36, v: 2.6, dmg: 14, reach: 1, xp: 3, r: .36, w: 5 },
   ogre: { from: 400, hp: 200, v: 1.5, dmg: 26, reach: 1.7, xp: 14, r: .65, w: 1.4, big: 1 }, tengu: { from: 450, hp: 48, v: 3, dmg: 15, reach: 1.1, xp: 4, r: .36, w: 5 }, frost: { from: 520, hp: 66, v: 2.1, dmg: 17, reach: 1.1, xp: 4, r: .36, w: 6 }, reaper: { from: 600, hp: 80, v: 2.5, dmg: 20, reach: 1.4, xp: 5, r: .36, w: 6 } };
 export const BOSS = [{ id: 'iron', ko: '무쇠 장수', hp: 900, v: 2, dmg: 20 }, { id: 'tiger', ko: '산군', hp: 1700, v: 2.9, dmg: 24 }, { id: 'raksha', ko: '나찰', hp: 2900, v: 2.5, dmg: 28 }, { id: 'yama', ko: '염라', hp: 4600, v: 2.2, dmg: 34 }];
-export const BOSS_EVERY = 150;
+// 첫 보스는 10분, 그 뒤로는 앞 보스가 나온 지 4분마다(초)
+export const bossAt = n => 600 + 240 * n;
 // 시간이 지날수록 적이 질겨지고 아파진다
 export const tough = t => 1 + t / 60 * .2 + (t / 60) ** 2 * .035, hurtful = t => 1 + t / 60 * .07, crowd = t => Math.min(150, 14 + t / 60 * 15);
