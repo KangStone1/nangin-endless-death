@@ -5,7 +5,7 @@ export const WHO = [
     arms: ['katana', 'hwando', 'long', 'hatchet', 'spear', 'staff', 'flail', 'dagger', 'tachi', 'twin', 'trident', 'pike', 'longflail', 'fiend', 'blood', 'scythe', 'ghost'] },
   { id: 'brute', ko: '광전사', start: 'mace', hp: 140, mv: .9, food: .5, rage: .5, way: { axe: 1.1, great: 1.1, glaive: 1.1, flail: 1.1, staff: 1.1 }, cost: 2000, line: ['피 냄새가 나는군. 나를 데려가라.', '아직 덜 죽었다.'], say: ['무거운 무기만 쓴다', '체력이 많다. 줄어들수록 세게 때린다', '걸음이 느리고 주먹밥이 절반만 찬다'],
     arms: ['mace', 'hammer', 'cleaver', 'pillar', 'glaive', 'club', 'axe', 'great', 'saw', 'double', 'halberd', 'anchor', 'horse', 'bell', 'chainball']},
-  { id: 'gunner', ko: '화약상', start: 'pistol', hp: 80, mv: 1.05, food: 1, rage: 0, way: {}, cost: 3000, line: ['화약 냄새 좋지? 난 이게 향수야.', '총은 거짓말을 안 해. 맞거나, 안 맞거나.', '값만 맞으면 뭐든 터뜨려 줄게.'], say: ['총과 대포만 쓴다', '멀리서 쏜다. 적이 들어오면 저절로 쏜다', '걸음이 빠르고 체력이 적다'],
+  { id: 'gunner', ko: '화약상', start: 'pistol', hp: 80, mv: 1.05, food: 1, rage: 0, way: {}, cost: 3000, line: ['화약 냄새 좋지? 난 이게 향수야.', '총은 거짓말을 안 해. 맞거나, 안 맞거나.', '값만 맞으면 뭐든 터뜨려 줄게.'], say: ['총과 대포만 쓴다', '멀리서 쏜다. 적이 들어오면 자동으로 쏜다', '걸음이 빠르고 체력이 적다'],
     arms: ['pistol', 'triple', 'musket', 'blunder', 'duo', 'repeater', 'rocket', 'sniper', 'mortar', 'cannon'] }];
 export const free = (s, i) => { const w = WHO[i]; return !w.cost || s.folk.includes(w.id); }, mine = s => WHO[s.who] && free(s, s.who) ? s.who : 0;
 // 지금 나선 사람이 쓰는 무기, 그중 해금한 것

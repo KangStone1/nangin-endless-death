@@ -61,7 +61,7 @@ export const FORGE = [
   { id: 'as', ko: '무게 덜기', max: 40, cost: price(1.1), say: l => `공격 속도 +${3 * l}` },
   { id: 'far', ko: '날 늘이기', max: 40, cost: price(.8), say: l => `공격 거리 +${n2(l / 2)}` },
   { id: 'luck', ko: '좋은 쇠', max: 40, cost: price(1.5), say: l => `한 등급 높게 나올 확률 +${l}%` },
-  { id: 'auto', ko: '손에 익은 칼', r: 'orbit', max: 40, cost: price(.9), say: l => `저절로 베기 +${80 + l}%` },
+  { id: 'auto', ko: '손에 익은 칼', r: 'orbit', max: 40, cost: price(.9), say: l => `자동공격 +${80 + l}%` },
   { id: 'hp', ko: '속갑옷', r: 'hp', max: 40, cost: price(1), say: l => `체력 +${6 * l}` },
   { id: 'def', ko: '어깨 보호대', r: 'def', max: 40, cost: price(1), say: l => `방어력 +${n2(l / 4)}` },
   { id: 'mv', ko: '쇠징 신', r: 'mv', max: 40, cost: price(.8), say: l => `이동 속도 +${l}` },
@@ -118,8 +118,8 @@ export const RELIC = [
   { id: 'claw', icon: 16, ko: '범의 발톱', max: 5, say: '두 배로 벨 확률 +8%' }, { id: 'bell', icon: 17, ko: '놋쇠 방울', max: 4, say: '20초마다 피해를 한 번 막는다. 겹칠수록 3초 빨리' }, { id: 'mask', icon: 18, ko: '도깨비 탈', max: 4, say: '체력이 절반 아래면 공격력 +20%' }, { id: 'coins', icon: 19, ko: '엽전 꾸러미', max: 4, say: '노잣돈 +25%' },
   { id: 'lamp', icon: 20, ko: '혼불 등', max: 5, say: '혼을 15% 더 얻는다' }, { id: 'burr', icon: 21, ko: '밤송이', max: 4, say: '다치면 둘레의 적을 찌른다' }, { id: 'scroll', icon: 22, ko: '비전서', max: 5, say: '커맨드와 스킬 피해 +12%' }, { id: 'gourd', icon: 23, ko: '환생 호리병', max: 1, say: '쓰러지면 한 번 다시 일어난다' },
   /* 저절로 베기를 키우는 것(idle). 서로 다른 셋을 모으면 무아: 스킬도 저절로 나간다 */
-  { id: 'knack', icon: 24, idle: 1, ko: '손때 묻은 목검', max: 6, say: '저절로 베기 피해 +12%' }, { id: 'glove', icon: 25, idle: 1, ko: '가죽 장갑', max: 5, say: '저절로 베기가 12% 빨라진다' }, { id: 'puppet', icon: 26, idle: 1, ko: '꼭두각시', max: 4, say: '저절로 벨 때 20% 확률로 한 번 더 벤다' }, { id: 'reel', icon: 27, idle: 1, ko: '긴 실타래', max: 4, say: '저절로 베는 칼이 더 멀리 닿는다' },
-  { id: 'reed', icon: 28, idle: 1, ko: '대피리', max: 4, say: '저절로 네 번 벨 때마다 칼바람 +1' }, { id: 'stone', icon: 29, idle: 1, ko: '피 먹은 숫돌', max: 3, say: '저절로 베어 쓰러뜨리면 체력 +1' }, { id: 'beads', icon: 30, idle: 1, ko: '무념의 구슬', max: 4, say: 'A와 B를 안 누르면 저절로 베기가 점점 세진다. 최대 +20%' }, { id: 'top', icon: 31, idle: 1, ko: '팽이', max: 3, say: '저절로 세 번째 벨 때 둘레를 모두 벤다. 겹칠수록 +20%' },
+  { id: 'knack', icon: 24, idle: 1, ko: '손때 묻은 목검', max: 6, say: '자동공격 피해 +12%' }, { id: 'glove', icon: 25, idle: 1, ko: '가죽 장갑', max: 5, say: '자동공격이 12% 빨라진다' }, { id: 'puppet', icon: 26, idle: 1, ko: '꼭두각시', max: 4, say: '자동공격이 20% 확률로 한 번 더 나간다' }, { id: 'reel', icon: 27, idle: 1, ko: '긴 실타래', max: 4, say: '자동공격이 더 멀리 닿는다' },
+  { id: 'reed', icon: 28, idle: 1, ko: '대피리', max: 4, say: '자동공격 네 번마다 칼바람 +1' }, { id: 'stone', icon: 29, idle: 1, ko: '피 먹은 숫돌', max: 3, say: '자동공격으로 쓰러뜨리면 체력 +1' }, { id: 'beads', icon: 30, idle: 1, ko: '무념의 구슬', max: 4, say: 'A와 B를 안 누르면 자동공격이 점점 세진다. 최대 +20%' }, { id: 'top', icon: 31, idle: 1, ko: '팽이', max: 3, say: '세 번째 자동공격이 둘레의 적을 모두 친다. 겹칠수록 +20%' },
   /* 저절로 공격하는 것(gun). 셈은 src/guns.js */
   { id: 'dart', icon: 45, gun: 1, ko: '비수 주머니', max: 5, say: '1초마다 가까운 적에게 비수 +1' }, { id: 'club', icon: 46, gun: 1, ko: '도깨비 방망이', max: 5, say: '던지면 돌아오는 방망이 +1' }, { id: 'oil', icon: 47, gun: 1, ko: '기름 항아리', max: 5, say: '떨어진 자리가 불타는 항아리 +1' }, { id: 'musk', icon: 48, gun: 1, ko: '독향 주머니', max: 5, say: '둘레의 적이 독에 계속 다친다' },
   { id: 'sash', icon: 49, gun: 1, ko: '붉은 댕기', max: 5, say: '왼쪽과 오른쪽을 번갈아 후려친다' }, { id: 'ball', icon: 50, gun: 1, ko: '쇠구슬', max: 5, say: '적 사이를 튕겨 다니는 구슬 +1' }, { id: 'crow', icon: 51, gun: 1, ko: '길들인 까마귀', max: 5, say: '적을 쪼고 돌아오는 까마귀 +1' }, { id: 'rain', icon: 52, gun: 1, ko: '화살비', max: 5, say: '4초마다 적 위로 화살이 쏟아진다' },
