@@ -11,7 +11,7 @@ export const ARM_COST = { katana: 0, hwando: 0, long: 0, hatchet: 0, spear: 0, s
   pistol: 0, triple: 0, musket: 0, blunder: 0, duo: 400, repeater: 700, rocket: 800, sniper: 900, mortar: 1100, cannon: 1400 };
 export const FREE = Object.keys(ARM_COST).filter(k => !ARM_COST[k]);
 // 특수 효과. 전설은 하나, 신화는 둘, 초월은 셋이 무작위로 붙는다. 수치는 game.js 의 '특수 효과'에 있다
-export const FX = { zap: ['번개', '벨 때마다 번개가 둘에게 옮겨붙는다'], ember: ['불씨', '쓰러진 적 넷마다 터진다'], frost: ['서리', '세 번째 베기에 맞은 적이 1초 언다'], leech: ['흡혈', '벨 때마다 체력 +1'], crit: ['급소', '다섯 번에 한 번 두 배로 벤다'], exec: ['처형', '체력이 바닥난 적은 바로 쓰러진다'], quake: ['지진', 'B와 커맨드마다 땅이 터진다'], shade: ['잔상', '벤 자리를 잔상이 한 번 더 벤다'], swift: ['질풍', '적을 쓰러뜨리면 3초 동안 공격 속도 +40'], guard: ['수호', '12초마다 피해를 한 번 막는다'], flow: ['기세', '커맨드의 피해가 40% 오른다'] };
+export const FX = { zap: ['번개', '벨 때마다 번개가 둘에게 옮겨붙는다'], ember: ['불씨', '쓰러진 적 넷마다 터진다'], frost: ['서리', '공격할 때 30% 확률로 적이 1초 언다'], leech: ['흡혈', '벨 때마다 체력 +1'], crit: ['급소', '20% 확률로 두 배로 벤다'], exec: ['처형', '체력이 바닥난 적은 바로 쓰러진다'], quake: ['지진', '공격할 때 30% 확률로 땅이 터진다'], shade: ['잔상', '벤 자리를 잔상이 한 번 더 벤다'], swift: ['질풍', '적을 쓰러뜨리면 3초 동안 공격 속도 +40'], guard: ['수호', '12초마다 피해를 한 번 막는다'], flow: ['기세', '공격 피해가 20% 오른다'] };
 // 말도 안 되게 좋은 무기. 규칙을 하나씩 깬다. 저마다 특수 효과도 둘(fx)씩 정해져 있다
 export const DEMON = [
   { id: 'wolgwang', ko: '월광', arm: 'tachi', fx: ['shade', 'swift'], say: '휘두를 때마다 초승달이 날아간다' },
@@ -19,11 +19,11 @@ export const DEMON = [
   { id: 'cheongeom', ko: '천검', arm: 'twin', fx: ['guard', 'crit'], say: '칼 여덟 자루가 둘레를 돌며 벤다' },
   { id: 'eophwa', ko: '업화', arm: 'longflail', fx: ['quake', 'flow'], say: '쓰러진 적이 터져 둘레를 태운다' },
   { id: 'baekgwi', ko: '백귀', arm: 'blood', fx: ['leech', 'exec'], say: '쓰러진 적이 원혼이 되어 다른 적을 문다' },
-  { id: 'chalna', ko: '찰나', arm: 'hwando', fx: ['frost', 'flow'], say: '세 번째 베기마다 시간이 2초 멈춘다' },
+  { id: 'chalna', ko: '찰나', arm: 'hwando', fx: ['frost', 'flow'], say: '공격할 때 30% 확률로 시간이 2초 멈춘다' },
   { id: 'gwancheon', ko: '관천', arm: 'pike', fx: ['exec', 'crit'], say: '찌르기가 화면 끝까지 꿰뚫는다' },
   { id: 'hwangcheon', ko: '황천', arm: 'scythe', fx: ['guard', 'quake'], say: '적을 끌어모으고, 벨 때마다 체력이 찬다' },
   { id: 'bungak', ko: '붕악', arm: 'axe', fx: ['crit', 'swift'], say: '칠 때마다 땅이 앞으로 길게 갈라진다' },
-  { id: 'cheonbeol', ko: '천벌', arm: 'hammer', fx: ['quake', 'guard'], say: '세 번째 공격마다 큰 벼락이 떨어진다' },
+  { id: 'cheonbeol', ko: '천벌', arm: 'hammer', fx: ['quake', 'guard'], say: '공격할 때 30% 확률로 큰 벼락이 떨어진다' },
   { id: 'agwi', ko: '아귀', arm: 'horse', fx: ['leech', 'exec'], say: '체력이 줄어들수록 칼이 커진다' },
   { id: 'seongun', ko: '성운', arm: 'pistol', fx: ['swift', 'crit'], say: '총알이 적을 쫓아간다' },
   { id: 'gumiho', ko: '구미호', arm: 'musket', fx: ['exec', 'flow'], say: '총알이 적에서 적으로 다섯 번 튄다' },
@@ -42,7 +42,7 @@ export const push = id => .7 + .06 * heft(id), rest = id => .75 + .05 * heft(id)
 // 무게까지 넣은 무기의 바탕 공격력과 공격 속도
 export const force = id => ARMS[id].k * (1 + HEFT.dmg * (heft(id) - 3)), haste = id => Math.round(ARMS[id].as - HEFT.as * (heft(id) - 3));
 // 무기에 붙는 능력치: 이름과 [최소, 최대]. 등급이 오를수록 커진다
-export const OPT = { atk: ['공격력', 2, 4], as: ['공격 속도', 10, 20], far: ['공격 거리', 2, 4], mv: ['이동 속도', 6, 12], art: ['기술 피해', 6, 12], kill: ['처치 10번마다 체력', 1, 3], def: ['방어력', 1, 2] };
+export const OPT = { atk: ['공격력', 2, 4], as: ['공격 속도', 10, 20], far: ['공격 거리', 2, 4], mv: ['이동 속도', 6, 12], art: ['스킬 공격력', 6, 12], kill: ['처치 10번마다 체력', 1, 3], def: ['방어력', 1, 2] };
 // 합쳐진 무기: 두 무기의 특수 효과를 물려받고 그 등급의 것을 하나 더 얻는다. 전설 하나, 신화 둘, 초월 셋
 export const heir = (w, L) => { const n = GRADE[w.g].fx || 0, old = [...new Set(L.flatMap(q => q.fx))].sort(() => Math.random() - .5).slice(0, Math.max(0, n - 1)), rest = Object.keys(FX).filter(k => !old.includes(k)); w.fx = old; while (w.fx.length < n) w.fx.push(...rest.splice(Math.random() * rest.length | 0, 1)); return w; };
 // 이 등급부터(초월과 요도) 등에 메고 있어도 특수 효과가 이어진다
@@ -61,7 +61,7 @@ export const FORGE = [
   { id: 'as', ko: '무게 덜기', max: 40, cost: price(1.1), say: l => `공격 속도 +${3 * l}` },
   { id: 'far', ko: '날 늘이기', max: 40, cost: price(.8), say: l => `공격 거리 +${n2(l / 2)}` },
   { id: 'luck', ko: '좋은 쇠', max: 40, cost: price(1.5), say: l => `한 등급 높게 나올 확률 +${l}%` },
-  { id: 'auto', ko: '손에 익은 칼', r: 'orbit', max: 40, cost: price(.9), say: l => `자동공격 +${80 + l}%` },
+  { id: 'auto', ko: '손에 익은 칼', r: 'orbit', max: 40, cost: price(.9), say: l => `자동공격 피해 ${n2(80 + l / 2)}%` },
   { id: 'hp', ko: '속갑옷', r: 'hp', max: 40, cost: price(1), say: l => `체력 +${6 * l}` },
   { id: 'def', ko: '어깨 보호대', r: 'def', max: 40, cost: price(1), say: l => `방어력 +${n2(l / 4)}` },
   { id: 'mv', ko: '쇠징 신', r: 'mv', max: 40, cost: price(.8), say: l => `이동 속도 +${l}` },
@@ -92,12 +92,16 @@ export const BACK = 2, FUSE = 5;
 // 땅 어딘가에 생기는 주먹밥과 자석: every 초마다 하나, near~far 떨어진 곳에. heal 주먹밥이 채우는 체력. 지도는 view 미터까지 보인다
 export const AID = { first: 30, every: 40, near: 9, far: 16, max: 4, heal: 30 }, MAP = { view: 22 };
 // 손맛. LAG: 한 글쇠만 거듭 누를 때 마지막 동작 뒤에 숨 고르는 때(초). 커맨드로 이어지면 없다. a 는 A 셋째, b 는 B, same 은 BB 처럼 한 글쇠로 된 커맨드
-// STEP: 벨 때 걸음(칼이 나가는 동안, 거둘 때, 저절로 벨 때, 그때 뒷걸음)
-export const LAG = { a: .28, b: .24, same: .3 }, STEP = { cut: .26, rest: .5, auto: .78, back: .62 };
+// STEP: 벨 때 걸음(칼이 나가는 동안, 거둘 때, 자동공격할 때)
+export const LAG = { a: .28, b: .24, same: .3 }, STEP = { cut: .4, rest: .6, auto: 1 };
+// 커맨드. gap 이만큼 쉬어도 누른 차례를 기억한다, roll 구른 뒤의 차례, hold 누르고 있으면 거듭 나가기까지, idle 손을 떼고 자동공격이 나가기까지, hurry 다음 글쇠를 이미 눌렀을 때 A 와 B 의 빠르기
+export const KEYS = { gap: .8, roll: .45, hold: .32, idle: .3, hurry: 1.3 };
+// 달리며 자동공격할 때 몸이 가는 쪽에서 돌아가는 가장 큰 각
+export const TWIST = 1.25;
 // 저절로 베기와 A. 세기 [첫째, 둘째, 셋째], rate 빠르기, rest 세 번 벤 뒤 쉬는 때(초)
 export const AUTO = { rate: 1.05, rest: .45 };
-// 피해의 기준. 한 적에게 다 맞았을 때의 합을 A 한 번(100%)에 견준다. base 는 A 한 번의 세기, auto 저절로 베기(대장간에서 올린다), b B, cmd 글쇠 둘 셋 넷짜리 커맨드
-export const PAR = { base: 40, a: 1, auto: l => .8 + .01 * l, b: 1.2, cmd: [1.5, 1.75, 2] };
+// 피해의 기준. 한 적에게 다 맞았을 때의 합을 base(100%)에 견준다. auto 자동공격(80%에서 시작해 대장간을 끝까지 올리면 100%), a A 한 번, b B, cmd 글쇠 둘 셋 넷짜리 커맨드
+export const PAR = { base: 40, a: 1.3, auto: l => .8 + .005 * l, b: 1.6, cmd: [1.8, 2.1, 2.4] };
 export const par = (k, up) => k === 'A' ? PAR.a : k === 'auto' ? PAR.auto(up.auto || 0) : k === 'B' ? PAR.b : PAR.cmd[Math.min(2, k.length - 2)];
 // 예전의 공용 스킬: 이름과 값. 그림 차례이기도 하고, 예전 기록의 노잣돈을 돌려줄 때 쓴다
 export const OLD = { iai: 0, flash: 120, gale: 200, sever: 300, wraith: 420, petal: 560, cage: 720, rain: 950, moon: 1300, rift: 1800 };
@@ -113,19 +117,21 @@ export const LIE = { life: [14, 20, 40, 60, 90, 120, 180, 180], max: 4, old: 5, 
 export const RELIC = [
   { id: 'atk', icon: 0, ko: '귀신 잡는 칼', max: 8, say: '공격력 +3' }, { id: 'as', icon: 10, ko: '바람 부채', max: 6, say: '공격 속도 +16' }, { id: 'far', icon: 8, ko: '긴 손', max: 5, say: '공격 거리 +2' }, { id: 'mv', icon: 11, ko: '마른 짚신', max: 5, say: '이동 속도 +12' },
   { id: 'hp', icon: 14, ko: '백골 염주', max: 6, say: '최대 체력 +25' }, { id: 'def', icon: 12, ko: '누더기 도포', max: 5, say: '방어력 +2' }, { id: 'heal', icon: 13, ko: '약초', max: 5, say: '5초마다 체력 +2' }, { id: 'pull', icon: 15, ko: '매의 눈', max: 4, say: '더 멀리서 혼을 줍는다' },
-  { id: 'cd', icon: 9, ko: '그늘 삿갓', max: 4, say: '스킬이 1초 빨리 돌아온다' }, { id: 'orbit', icon: 2, ko: '떠도는 단검', max: 5, say: '둘레를 도는 단검 +1' }, { id: 'fire', icon: 4, ko: '여우불', max: 5, say: '3초마다 적을 쫓는 불 +1' }, { id: 'moon', icon: 1, ko: '달 조각', max: 4, say: 'A 세 번마다 초승달이 날아간다' },
-  { id: 'bolt', icon: 6, ko: '벼락 부적', max: 5, say: '커맨드와 스킬을 쓰면 벼락 +2' }, { id: 'blast', icon: 5, ko: '핏덩이', max: 4, say: '열 번째로 쓰러진 적마다 터진다' }, { id: 'hook', icon: 7, ko: '사슬 갈고리', max: 4, say: '구르며 지나간 적을 벤다' }, { id: 'echo', icon: 3, ko: '쌍둥이 칼', max: 4, say: 'B가 한 번 더 벤다' },
+  { id: 'cd', icon: 9, ko: '그늘 삿갓', max: 4, say: '스킬이 1초 빨리 돌아온다' }, { id: 'orbit', icon: 2, ko: '떠도는 단검', max: 5, say: '둘레를 도는 단검 +1' }, { id: 'fire', icon: 4, ko: '여우불', max: 5, say: '3초마다 적을 쫓는 불 +1' }, { id: 'moon', icon: 1, ko: '달 조각', max: 4, say: '공격할 때 30% 확률로 초승달 +1' },
+  { id: 'bolt', icon: 6, ko: '벼락 부적', max: 5, say: '공격할 때 25% 확률로 벼락 +2' }, { id: 'blast', icon: 5, ko: '핏덩이', max: 4, say: '열 번째로 쓰러진 적마다 터진다' }, { id: 'hook', icon: 7, ko: '사슬 갈고리', max: 4, say: '구르며 지나간 적을 벤다' }, { id: 'echo', icon: 3, ko: '쌍둥이 칼', max: 4, say: '공격할 때 25% 확률로 둘레를 한 번 더 벤다' },
   { id: 'claw', icon: 16, ko: '범의 발톱', max: 5, say: '두 배로 벨 확률 +8%' }, { id: 'bell', icon: 17, ko: '놋쇠 방울', max: 4, say: '20초마다 피해를 한 번 막는다. 겹칠수록 3초 빨리' }, { id: 'mask', icon: 18, ko: '도깨비 탈', max: 4, say: '체력이 절반 아래면 공격력 +20%' }, { id: 'coins', icon: 19, ko: '엽전 꾸러미', max: 4, say: '노잣돈 +25%' },
-  { id: 'lamp', icon: 20, ko: '혼불 등', max: 5, say: '혼을 15% 더 얻는다' }, { id: 'burr', icon: 21, ko: '밤송이', max: 4, say: '다치면 둘레의 적을 찌른다' }, { id: 'scroll', icon: 22, ko: '비전서', max: 5, say: '커맨드와 스킬 피해 +12%' }, { id: 'gourd', icon: 23, ko: '환생 호리병', max: 1, say: '쓰러지면 한 번 다시 일어난다' },
-  /* 저절로 베기를 키우는 것(idle). 서로 다른 셋을 모으면 무아: 스킬도 저절로 나간다 */
-  { id: 'knack', icon: 24, idle: 1, ko: '손때 묻은 목검', max: 6, say: '자동공격 피해 +12%' }, { id: 'glove', icon: 25, idle: 1, ko: '가죽 장갑', max: 5, say: '자동공격이 12% 빨라진다' }, { id: 'puppet', icon: 26, idle: 1, ko: '꼭두각시', max: 4, say: '자동공격이 20% 확률로 한 번 더 나간다' }, { id: 'reel', icon: 27, idle: 1, ko: '긴 실타래', max: 4, say: '자동공격이 더 멀리 닿는다' },
-  { id: 'reed', icon: 28, idle: 1, ko: '대피리', max: 4, say: '자동공격 네 번마다 칼바람 +1' }, { id: 'stone', icon: 29, idle: 1, ko: '피 먹은 숫돌', max: 3, say: '자동공격으로 쓰러뜨리면 체력 +1' }, { id: 'beads', icon: 30, idle: 1, ko: '무념의 구슬', max: 4, say: 'A와 B를 안 누르면 자동공격이 점점 세진다. 최대 +20%' }, { id: 'top', icon: 31, idle: 1, ko: '팽이', max: 3, say: '세 번째 자동공격이 둘레의 적을 모두 친다. 겹칠수록 +20%' },
+  { id: 'lamp', icon: 20, ko: '혼불 등', max: 5, say: '혼을 15% 더 얻는다' }, { id: 'burr', icon: 21, ko: '밤송이', max: 4, say: '다치면 둘레의 적을 찌른다' }, { id: 'scroll', icon: 22, ko: '비전서', max: 5, say: '스킬 피해 +20%' }, { id: 'gourd', icon: 23, ko: '환생 호리병', max: 1, say: '쓰러지면 한 번 다시 일어난다' },
+  { id: 'knack', icon: 24, ko: '손때 묻은 목검', max: 6, say: '공격 피해 +12%' }, { id: 'stone', icon: 29, ko: '피 먹은 숫돌', max: 3, say: '공격으로 쓰러뜨리면 체력 +1' }, { id: 'beads', icon: 30, ko: '무념의 구슬', max: 4, say: '안 다치면 공격이 점점 세진다. 최대 +10%' }, { id: 'top', icon: 31, ko: '팽이', max: 3, say: '공격할 때 25% 확률로 둘레의 적을 모두 친다' },
   /* 저절로 공격하는 것(gun). 셈은 src/guns.js */
   { id: 'dart', icon: 45, gun: 1, ko: '비수 주머니', max: 5, say: '1초마다 가까운 적에게 비수 +1' }, { id: 'club', icon: 46, gun: 1, ko: '도깨비 방망이', max: 5, say: '던지면 돌아오는 방망이 +1' }, { id: 'oil', icon: 47, gun: 1, ko: '기름 항아리', max: 5, say: '떨어진 자리가 불타는 항아리 +1' }, { id: 'musk', icon: 48, gun: 1, ko: '독향 주머니', max: 5, say: '둘레의 적이 독에 계속 다친다' },
   { id: 'sash', icon: 49, gun: 1, ko: '붉은 댕기', max: 5, say: '왼쪽과 오른쪽을 번갈아 후려친다' }, { id: 'ball', icon: 50, gun: 1, ko: '쇠구슬', max: 5, say: '적 사이를 튕겨 다니는 구슬 +1' }, { id: 'crow', icon: 51, gun: 1, ko: '길들인 까마귀', max: 5, say: '적을 쪼고 돌아오는 까마귀 +1' }, { id: 'rain', icon: 52, gun: 1, ko: '화살비', max: 5, say: '4초마다 적 위로 화살이 쏟아진다' },
   { id: 'gong', icon: 53, gun: 1, ko: '범종', max: 5, say: '5초마다 종소리가 적을 밀어낸다' }, { id: 'frost', icon: 54, gun: 1, ko: '얼음꽃', max: 5, say: '6초마다 둘레의 적을 얼린다' }, { id: 'cloud', icon: 55, gun: 1, ko: '먹구름', max: 4, say: '적을 따라가 벼락을 떨구는 구름 +1' }, { id: 'totem', icon: 56, gun: 1, ko: '장승', max: 5, say: '9초마다 불을 쏘는 장승을 세운다' }];
-// 무아: need 만큼 모으면 깨어난다. wait 저절로 나가는 스킬 사이, call 하나라도 지니면 나머지가 이만큼 더 잘 나온다, calm 구슬이 다 차는 데 걸리는 초
-export const SELF = { ko: '무아', need: 3, wait: .9, call: 2.4, calm: 5 };
+// 공격할 때마다 확률로 듣는 것. 자동공격, A, B, 커맨드, 스킬이 모두 같다. mate 는 조화, thunder 천벌, stop 찰나
+export const ODDS = { moon: .3, bolt: .25, echo: .25, top: .25, frost: .3, quake: .3, thunder: .3, stop: .3, mate: .4 };
+// 무념의 구슬이 다 차는 데 걸리는 초
+export const CALM = 5;
+// 같은 일을 하던 유물을 하나로 합쳤다: 예전 것 → 이제 것
+export const FOLD = { glove: 'as', puppet: 'echo', reel: 'far', reed: 'moon' };
 // 창고의 봉인: 봉인한 무기와 유물은 나오지 않는다. free 처음 칸, max 가장 많은 칸, 값은 칸마다 오른다. arms, rel 만큼은 남겨야 한다
 export const SEAL = { free: 3, max: 20, arms: 5, rel: 8, cost: n => 100 + 50 * (n - 3) };
 // 타격감. stop 멈칫(초): [가벼운 공격, 센 공격, 1kg마다 더]. kick 화면이 친 쪽으로 밀리는 점 수. jolt 맞은 적이 움찔하는 점 수. gap 이보다 촘촘한 공격은 덜 멈춘다. share 이어서 칠 때 멈춰 있는 시간의 몫(많으면 게임이 느려 보인다)
@@ -140,16 +146,16 @@ export const digTop = r => Math.min(DIG.max, r.max);
 export const RISE = 1;
 // 구르기를 다시 할 수 있을 때까지(초)
 export const ROLL = 2;
-// 무기와 유물의 조화. 든 무기의 갈래(way)가 부르는 서로 다른 유물 셋(need)을 모두 지니면 그 무기의 A 와 B 가 달라진다. 무기를 바꾸면 조화도 바뀐다
+// 무기와 유물의 조화. 든 무기의 갈래(way)가 부르는 서로 다른 유물 셋(need)을 모두 지니면 그 무기의 공격이 달라진다. 무기를 바꾸면 조화도 바뀐다
 export const MATE = [
-  { id: 'echo', need: ['echo', 'as', 'orbit'], ways: ['sword', 'dual'], of: '칼', ko: '그림자 칼', col: '#58c8d4', say: 'A로 벨 때마다 그림자가 한 번 더 벤다', pow: [32, 32, 52] },
-  { id: 'moon', need: ['moon', 'atk', 'hp'], ways: ['great'], of: '큰 칼', ko: '만월', col: '#ffe08a', say: '세 번째 A와 B마다 큰 달이 모두 꿰뚫고 간다', pow: 66 },
-  { id: 'blast', need: ['blast', 'atk', 'def'], ways: ['axe'], of: '도끼와 몽둥이', ko: '피꽃', col: '#ff6a4a', say: '세 번째 A와 B마다 찍은 땅이 터진다', pow: 120 },
-  { id: 'bolt', need: ['bolt', 'far', 'as'], ways: ['spear'], of: '창', ko: '뇌창', col: '#5aa8ff', say: 'A와 B로 찌른 줄을 따라 벼락이 떨어진다', pow: 46 },
-  { id: 'fire', need: ['fire', 'far', 'mv'], ways: ['glaive', 'staff'], of: '월도와 봉', ko: '불바퀴', col: '#4f9bff', say: '세 번째 A와 B마다 여우불이 돌며 퍼진다', pow: 32 },
-  { id: 'hook', need: ['hook', 'pull', 'cd'], ways: ['flail'], of: '편곤', ko: '사슬 회오리', col: '#ff4a36', say: '세 번째 A와 B마다 적을 끌어모아 후려친다', pow: 62 },
-  { id: 'dart', need: ['dart', 'as', 'pull'], ways: ['pistol', 'duo', 'gun'], of: '총', ko: '총알 비', col: '#ffe08a', say: '세 번째 A와 B마다 총알이 둘레로 퍼진다', pow: 34 },
-  { id: 'oil', need: ['oil', 'atk', 'far'], ways: ['cannon'], of: '대포', ko: '불지옥', col: '#ff8c2e', say: '세 번째 A와 B마다 떨어진 자리가 불바다가 된다', pow: 24 }];
+  { id: 'echo', need: ['echo', 'as', 'orbit'], ways: ['sword', 'dual'], of: '칼', ko: '그림자 칼', col: '#58c8d4', say: '공격할 때 40% 확률로 그림자가 한 번 더 벤다', pow: 50 },
+  { id: 'moon', need: ['moon', 'atk', 'hp'], ways: ['great'], of: '큰 칼', ko: '만월', col: '#ffe08a', say: '공격할 때 40% 확률로 큰 달이 모두 꿰뚫고 간다', pow: 66 },
+  { id: 'blast', need: ['blast', 'atk', 'def'], ways: ['axe'], of: '도끼와 몽둥이', ko: '피꽃', col: '#ff6a4a', say: '공격할 때 40% 확률로 찍은 땅이 터진다', pow: 120 },
+  { id: 'bolt', need: ['bolt', 'far', 'as'], ways: ['spear'], of: '창', ko: '뇌창', col: '#5aa8ff', say: '공격할 때 40% 확률로 찌른 줄을 따라 벼락이 떨어진다', pow: 46 },
+  { id: 'fire', need: ['fire', 'far', 'mv'], ways: ['glaive', 'staff'], of: '월도와 봉', ko: '불바퀴', col: '#4f9bff', say: '공격할 때 40% 확률로 여우불이 돌며 퍼진다', pow: 32 },
+  { id: 'hook', need: ['hook', 'pull', 'cd'], ways: ['flail'], of: '편곤', ko: '사슬 회오리', col: '#ff4a36', say: '공격할 때 40% 확률로 적을 끌어모아 후려친다', pow: 62 },
+  { id: 'dart', need: ['dart', 'as', 'pull'], ways: ['pistol', 'duo', 'gun'], of: '총', ko: '총알 비', col: '#ffe08a', say: '공격할 때 40% 확률로 총알이 둘레로 퍼진다', pow: 34 },
+  { id: 'oil', need: ['oil', 'atk', 'far'], ways: ['cannon'], of: '대포', ko: '불지옥', col: '#ff8c2e', say: '공격할 때 40% 확률로 떨어진 자리가 불바다가 된다', pow: 24 }];
 // 지닌 무기가 부르는 유물이 나올 무게(다른 유물은 1). 모은 수가 0, 1, 2 일 때
 export const CALL = [3, 3, 4.2];
 export const mateOf = arm => MATE.find(m => m.ways.includes(ARMS[arm].way));
