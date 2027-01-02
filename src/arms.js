@@ -47,7 +47,7 @@ Object.assign(SHAPE, {
 });
 const bar = l => b => { rod(b, 2, -.04, l, .036); for (let z = -.05; z < l; z += l / 3.2) rod(b, 4, z, z + .06, .052); };
 // 갈래. hold 는 싸우지 않을 때 드는 법(0 칼집, 1 어깨, 2 세워 짚기), gap 은 두 손 사이. 휘두르는 법은 style.js 에 무기마다 있다
-export const WAYS = { sword: { hold: 0 }, dual: { hold: 0 }, great: { hold: 1 }, axe: { hold: 1 }, spear: { hold: 2, gap: .42 }, glaive: { hold: 2, gap: .36 }, staff: { hold: 2, gap: .36 }, flail: { hold: 2, gap: .3 }, pistol: { hold: 3, one: 1 }, duo: { hold: 3, one: 1, two: 1 }, gun: { hold: 4, gap: -.34 }, cannon: { hold: 5, gap: -.3 } };
+export const WAYS = { sword: { hold: 0 }, dual: { hold: 0 }, great: { hold: 1 }, axe: { hold: 1 }, spear: { hold: 2, gap: .42 }, glaive: { hold: 2, gap: .36 }, staff: { hold: 2, gap: .36 }, flail: { hold: 2, gap: .3 }, pistol: { hold: 6, gap: .035 }, duo: { hold: 3, one: 1, two: 1 }, gun: { hold: 4, gap: -.34 }, cannon: { hold: 5, gap: -.3 } };
 // reach 닿는 거리(m), k 공격력에 곱하는 무게, as 공격속도에 더하는 수(기본 200)
 const A = (ko, way, shape, reach, k, as, o = {}) => ({ ko, way, shape, reach, k, as, ...o });
 export const ARMS = {
