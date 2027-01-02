@@ -1,12 +1,12 @@
 // 화약상의 총과 대포. 날아가는 탄, 터지는 것, 깔아 두는 것. 날아간 뒤의 움직임과 맞음은 game.js 의 shots 가 맡는다
-import * as A from './art.js';
+import * as A from './art.js'; import * as D from './data.js';
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), to = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 let K, G; export const join = k => { K = k; G = k.G; };
 const PITCH = .66, muzzle = () => { const s = K.N.sword, l = K.N.len; return { x: s.o.x + s.d.x * l, y: s.o.y + s.d.y * l, z: s.o.z + s.d.z * l }; };
 // 가까운 적들. 총알이 한 놈에게만 몰리지 않게 차례로 고른다
 const ranks = (r, from = K.hero()) => G.foes.filter(f => !f.dead && !f.hide && Math.hypot(f.x - from.x, f.z - from.z) < r + f.r).sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z));
 const smoke = (c, n = 1, s = 1) => { for (let i = 0; i < n; i++) K.fx({ k: 'smoke', x: c.x + rnd(-.1, .1) * n, z: c.z + rnd(-.1, .1) * n, h: c.y ?? .9, s: s * rnd(.8, 1.2), seed: rnd(0, 9), life: rnd(.35, .6) }); };
-const flash = (a, big) => { const m = muzzle(); K.fx({ k: 'flash', x: m.x, z: m.z, h: m.y, a, big, life: .075 }); smoke(m, big ? 3 : 1, big ? 1.7 : 1); if (big) G.shake = Math.max(G.shake, 3); };
+const flash = (a, big) => { const m = muzzle(); if (G.hot > 0) { smoke({ x: m.x, z: m.z, y: m.y + .15 }); for (let i = 0; i < 2; i++) K.spark(m.x, m.z, m.y, Math.sin(a) * 3 + rnd(-1.5, 1.5), Math.cos(a) * 3 + rnd(-1.5, 1.5), i ? '#ff4a36' : '#ffe08a'); } K.fx({ k: 'flash', x: m.x, z: m.z, h: m.y, a, big, life: .075 }); smoke(m, big ? 3 : 1, big ? 1.7 : 1); if (big) G.shake = Math.max(G.shake, 3); };
 // 하나를 날린다. stop 꿰뚫고 지나가는 적의 수, boom 터지는 반지름
 const put = (k, a, p, o = {}) => { const h = K.hero(), m = muzzle(), v = o.v || 20, far = (o.far || 6) + .4; G.shots.push({ b: K.boost(), k, x: h.x + Math.sin(a) * .2, z: h.z + Math.cos(a) * .2, x0: h.x, z0: h.z, near: Math.hypot(m.x - h.x, m.z - h.z), h: Math.max(.35, m.y), a, v, p, t: 0, life: far / v, id: K.id(), r: .26, stop: 0, gun: 1, ...o }); return G.shots.at(-1); };
 // 높이 쏘아 올려 떨어뜨린다
@@ -37,21 +37,24 @@ export const EX = {
 // 터진다
 function burst(x, z, r, p, b, o = {}) { const was = K.boost(b || 0); K.area(x, z, r, p, o.kb ?? 4, { art: 1, ...o.o }); K.boost(was); K.fx({ k: 'blow', x, z, r, seed: rnd(0, 9), life: .42 }); K.fx({ k: 'crack', x, z, life: .5 }); for (let i = 0; i < 6; i++) K.spark(x, z, .4, rnd(-5, 5), rnd(-5, 5), i % 2 ? '#ffe08a' : '#ff8c2e'); G.shake = Math.max(G.shake, 1.5 + r); K.play('blast'); if (o.burn || G.w.demon === 'yeomra' && o.hot) G.sets.push({ k: 'fire', x, z, t: 0, life: o.hot ? 4 : 2.6, next: 0, seed: rnd(0, 9), p: o.hot ? 22 : 8, b: o.hot ? 0 : b }); }
 // 적에 닿았을 때. 참이면 그 탄은 사라진다
-export function struck(s, f) { if (s.boom) { burst(s.x, s.z, s.boom, s.p, s.b, { kb: s.kb, o: s.o, hot: s.demon === 'yeomra' }); return true; } K.fx({ k: 'spark2', x: f.x, z: f.z, h: .8, a: s.a, life: .14 });
+// 과열: 탄이 맞은 자리에서 작게 터져 둘레의 적도 다친다. 맞은 적은 두 번 다치지 않는다
+const hot = () => G.hot > 0, wide = r => hot() ? r * D.HEAT.wide : r;
+function pop(s, f) { const H = D.HEAT, was = K.boost(s.b || 0); for (const e of G.foes) if (e !== f && !e.dead && !e.hide && Math.hypot(e.x - f.x, e.z - f.z) < H.r + e.r) { const d = Math.hypot(e.x - f.x, e.z - f.z) || .01; K.strike(e, s.p * H.splash, 1.5, (e.x - f.x) / d, (e.z - f.z) / d, { still: 1, chain: 1, calm: 1 }); } K.boost(was); if (G.t - (G.popT || -1) > .05 || G.t < G.popT) { G.popT = G.t; K.fx({ k: 'blow', x: f.x, z: f.z, r: H.r * .8, seed: rnd(0, 9), life: .28 }); K.play('thud'); } }
+export function struck(s, f) { if (!s.boom && hot()) pop(s, f); if (s.boom) { burst(s.x, s.z, wide(s.boom), s.p, s.b, { kb: s.kb, o: s.o, hot: s.demon === 'yeomra' }); return true; } K.fx({ k: 'spark2', x: f.x, z: f.z, h: .8, a: s.a, life: .14 });
   if (s.demon === 'gumiho' && (s.hop = (s.hop ?? 5) - 1) >= 0) { const g = ranks(5.5, s).find(g => !s.seen.has(g)); if (g) { s.a = to(s, g); s.life = s.t + .6; s.x0 = s.x; s.z0 = s.z; s.near = 0; return false; } }
   return --s.stop < 0; }
 // 날아가는 동안
 const seek = (s, dt, k) => { if (!s.f || s.f.dead) s.f = ranks(8, s)[0]; if (s.f) s.a += wrap(to(s, s.f) - s.a) * (1 - Math.exp(-k * dt)); };
 export const FLY = { bul(s, dt) { if (s.home) seek(s, dt, 9); }, shell(s, dt) { if (s.home) seek(s, dt, 7); if ((s.puff = (s.puff || 0) - dt) < 0) { s.puff = .045; smoke({ x: s.x, z: s.z, y: s.h }, 1, 1.1); } }, rocket(s, dt) { s.v = Math.min(15, s.v + 16 * dt); if (s.home) seek(s, dt, s.home > 1 ? s.t < .22 ? 0 : 8 : 2.5); if ((s.puff = (s.puff || 0) - dt) < 0) { s.puff = .04; smoke({ x: s.x, z: s.z, y: s.h }); } } };
 // 다 날아간 대포알은 그 자리에서 터진다
-export const spent = s => { if (s.boom && s.t < 90) burst(s.x, s.z, s.boom, s.p, s.b, { kb: s.kb, o: s.o, hot: s.demon === 'yeomra' }); };
+export const spent = s => { if (s.boom && s.t < 90) burst(s.x, s.z, wide(s.boom), s.p, s.b, { kb: s.kb, o: s.o, hot: s.demon === 'yeomra' }); };
 // 깔린 것과 떨어지는 것. guns.js 의 sets 를 함께 쓴다
-export function sets(dt) { for (const s of G.sets) if (s.k === 'bomb' && s.t >= s.life) burst(s.x, s.z, s.r, s.p, s.b, { burn: s.burn, hot: G.w.demon === 'yeomra' }); else if (s.k === 'mine' && s.t > .35) { const f = G.foes.find(f => !f.dead && !f.hide && Math.hypot(f.x - s.x, f.z - s.z) < .5 + f.r); if (f) { s.t = 99; burst(s.x, s.z, s.r, s.p, s.b); } } }
+export function sets(dt) { for (const s of G.sets) if (s.k === 'bomb' && s.t >= s.life) burst(s.x, s.z, wide(s.r), s.p, s.b, { burn: s.burn, hot: G.w.demon === 'yeomra' }); else if (s.k === 'mine' && s.t > .35) { const f = G.foes.find(f => !f.dead && !f.hide && Math.hypot(f.x - s.x, f.z - s.z) < .5 + f.r); if (f) { s.t = 99; burst(s.x, s.z, wide(s.r), s.p, s.b); } } }
 /* ── 그리기 ── */
 const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, pix = (g, x, y, q, L) => { const c = Math.cos(q), s = Math.sin(q); for (const [d, w, k] of L) box(g, k, x - c * d - (w >> 1), y - s * d - (w >> 1), w, w); };
 const ball = (g, x, y, r) => A.put(g, A.ball(r, ['#878b99', '#454858', '#1b1d2a']), x, y);
 export function fly(g, s, x, y, ground) { if (Math.hypot(s.x - s.x0, s.z - s.z0) < s.near && !s.hop) return; const q = Math.atan2(Math.cos(s.a) * PITCH, Math.sin(s.a));
-  if (s.k === 'bul') { const big = s.stop > 2 || s.fat, L = []; for (let i = big ? 15 : 9; i > 0; i--) L.push([i * 2, big && i < 6 ? 3 : i < 4 ? 2 : 1, i > 8 ? '#86602f' : i > 4 ? '#de9e33' : '#ffe08a']); pix(g, x, y, q, [...L, [0, big ? 4 : 3, '#fffbe8']]); }
+  if (s.k === 'bul') { const big = s.stop > 2 || s.fat || hot(), L = [], h = hot(); for (let i = big ? 15 : 9; i > 0; i--) L.push([i * 2, big && i < 6 ? 3 : i < 4 ? 2 : 1, i > 8 ? h ? '#8a2428' : '#86602f' : i > 4 ? h ? '#ff4a36' : '#de9e33' : h ? '#ffab7a' : '#ffe08a']); pix(g, x, y, q, [...L, [0, big ? 4 : 3, '#fffbe8']]); }
   else if (s.k === 'shell') { A.put(g, A.shadow(7), x, ground); ball(g, x, y, 6); box(g, '#ffab7a', x - 1 - Math.cos(q) * 6, y - 1 - Math.sin(q) * 6, 3, 3); }
   else { A.put(g, A.shadow(5), x, ground); pix(g, x, y, q, [[13, 5, '#ff4a36'], [11, 4, '#ffab7a'], [9, 3, '#ffe08a'], [7, 2, '#8a5a34'], [5, 2, '#8a5a34'], [3, 2, '#8a5a34'], [1, 4, '#c7392c'], [-1, 4, '#c7392c'], [-4, 3, '#c5c8cc'], [-6, 2, '#f6f4ec']]); } }
 export function air(g, X, Z, c, UP) { for (const s of G.sets) if (s.k === 'bomb') { const u = Math.min(1, s.t / s.life), x = X(s.x0 + (s.x - s.x0) * u, c), z = Z(s.z0 + (s.z - s.z0) * u, c), y = s.sky ? z - Math.round((1 - u) * 260) : z - Math.round(((1 - u) * s.h0 + Math.sin(u * Math.PI) * 2.3) * UP); A.put(g, A.shadow(7), x, z); ball(g, x, y, 7); const e = (s.t * 30 | 0) % 2; box(g, e ? '#ffe08a' : '#ff8c2e', x + 3, y - 10, 3, 3); box(g, '#f6f4ec', x + 4, y - 9, 1, 1); } }
